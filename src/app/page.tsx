@@ -79,11 +79,11 @@ export default async function HomePage() {
             Ready to automate or build?
           </h2>
           <p className="mb-8 text-base" style={{ color: "var(--color-text-secondary)" }}>
-            Book a free consultation, or explore automation project levels and website builds.
+            Book a free consultation, or explore automation services and website builds.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/consultation" className="btn-primary">Book a Free Consultation</Link>
-            <Link href="/pricing" className="btn-secondary">Automation Project Levels</Link>
+            <Link href="/services" className="btn-secondary">Automation Services</Link>
             <Link href="/web-design" className="btn-secondary">Website Builds</Link>
           </div>
         </div>

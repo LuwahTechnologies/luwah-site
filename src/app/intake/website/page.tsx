@@ -1,5 +1,6 @@
 import { BuildIntakeForm } from "./BuildIntakeForm";
 import { getWebCatalog } from "@/lib/getWebCatalog";
+import { toPublicCatalog } from "@/lib/publicCatalog";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -12,11 +13,10 @@ export const metadata = pageMetadata({
 export const revalidate = 60;
 
 export default async function IntakePage() {
-  const catalog = await getWebCatalog();
-  const tiers = catalog.tiers.map((t) => ({ key: t.key, name: t.name, priceLabel: t.priceLabel }));
-  const addons = catalog.addons
-    .filter((a) => a.orderable !== false)
-    .map((a) => `${a.name} (${[a.oneTimeLabel, a.monthlyLabel].filter(Boolean).join(", ")})`);
+  // Price-free projection so no price reaches the HTML or RSC payload.
+  const catalog = toPublicCatalog(await getWebCatalog());
+  const tiers = catalog.tiers.map((t) => ({ key: t.key, name: t.name }));
+  const addons = catalog.addons.map((a) => a.name);
   return (
     <div className="pt-28 pb-24">
       <div className="mx-auto max-w-2xl px-6">

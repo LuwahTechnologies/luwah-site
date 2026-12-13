@@ -9,7 +9,6 @@ import { EMAIL_RE, TIMELINE_OPTIONS } from "@/lib/intakeOptions";
 interface TierOption {
   key: string;
   name: string;
-  priceLabel: string;
 }
 
 const PRIMARY_GOALS = [
@@ -100,7 +99,7 @@ export function BuildIntakeForm({ tiers, addons }: { tiers: TierOption[]; addons
       [field]: f[field].includes(value) ? f[field].filter((v) => v !== value) : [...f[field], value],
     }));
 
-  const tierOptions = [...tiers.map((t) => `${t.name} (${t.priceLabel})`), "Not sure, please advise"];
+  const tierOptions = [...tiers.map((t) => t.name), "Not sure, please advise"];
 
   // Same required fields as before. Messages show only after a blocked Next or Submit.
   const stepErrors = (): Record<string, string> => {
@@ -252,7 +251,7 @@ export function BuildIntakeForm({ tiers, addons }: { tiers: TierOption[]; addons
             <Field label="Other pages not listed" value={form.otherPages} onChange={(v) => update({ otherPages: v })} />
             <Area label="Home page sections *" error={err("homeSections")} hint="List each section and describe it." value={form.homeSections} onChange={(v) => update({ homeSections: v })} />
             <Area label="About page content" value={form.aboutContent} onChange={(v) => update({ aboutContent: v })} />
-            <Area label="Services (name, description, price) *" error={err("services")} value={form.services} onChange={(v) => update({ services: v })} />
+            <Area label="Services (name and description) *" error={err("services")} value={form.services} onChange={(v) => update({ services: v })} />
             <Select label="Do you have testimonials?" options={TESTIMONIAL_OPTIONS} value={form.hasTestimonials} onChange={(v) => update({ hasTestimonials: v })} />
             <Area label="Testimonials, awards, certifications" value={form.testimonials} onChange={(v) => update({ testimonials: v })} />
             <Select label="Who writes the page copy?" options={CONTENT_OWNER_OPTIONS} value={form.contentOwner} onChange={(v) => update({ contentOwner: v })} />

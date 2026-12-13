@@ -58,9 +58,10 @@ export default function PrivacyPage() {
               <p>Consultation records are retained for 2 years from the date of submission. After this period, records are archived or deleted. You may request deletion of your data at any time by contacting us at hello@luwahtechnologies.com.</p>
             </section>
 
-            <section>
+            <section id="cookies">
               <h2 className="mb-3 text-lg font-semibold" style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-display)" }}>Cookies & Tracking</h2>
-              <p>We use Plausible Analytics, a privacy-friendly analytics tool that does not use cookies and does not collect personal data. Cloudflare Turnstile is used for bot prevention and is cookieless. We do not use tracking cookies, retargeting pixels, or third-party advertising scripts.</p>
+              <p>We use Plausible Analytics, a privacy-friendly analytics tool that does not use cookies and does not collect personal data. Cloudflare Turnstile is used for bot prevention and is cookieless. We do not use retargeting pixels or advertising scripts.</p>
+              <p className="mt-3">If enabled, we also use Google Analytics 4 to count visits and form submissions. It loads only after you click Accept on the consent banner, and it sets cookies. We turn on IP anonymization and turn off advertising features and ad personalization. Form events record only the form name and never what you type. Declining leaves the script unloaded. Your choice is saved in your browser and you can clear it by clearing site data. We never run it on internal admin pages.</p>
             </section>
 
             <section id="accessibility">

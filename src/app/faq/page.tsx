@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "FAQ",
   description:
-    "Answers to common questions about working with Luwah Technologies: process, pricing, hosting, ownership, and support.",
+    "Answers to common questions about working with Luwah Technologies: process, cost, hosting, ownership, and support.",
   path: "/faq",
 });
 

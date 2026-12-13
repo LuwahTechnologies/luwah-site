@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { SENTRY_BROWSER_ENVIRONMENT, SENTRY_DSN, SENTRY_TAGS } from "../sentry.shared";
+import { SENTRY_BROWSER_ENVIRONMENT, SENTRY_DSN, SENTRY_TAGS, dropInvoicePath } from "../sentry.shared";
 
 // Next 16 builds with Turbopack, which does not load sentry.client.config.ts,
 // so the browser SDK was never initialised and client errors, including the
@@ -19,7 +19,10 @@ Sentry.init({
   // Sanity Studio is served from /studio in this same app, and its own errors
   // are not this site's to report.
   beforeSend(event) {
-    return window.location.pathname.startsWith("/studio") ? null : event;
+    if (window.location.pathname.startsWith("/studio")) return null;
+    // The invoice builder path holds a secret token.
+    if (window.location.pathname.startsWith("/ib/")) return null;
+    return dropInvoicePath(event);
   },
 });
 

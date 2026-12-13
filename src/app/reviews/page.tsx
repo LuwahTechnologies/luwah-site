@@ -1,3 +1,4 @@
+import { GoogleReviews } from "@/components/GoogleReviews";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { getApprovedReviews } from "@/lib/reviews";
 import { pageMetadata } from "@/lib/seo";
@@ -5,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Client Reviews",
   description:
-    "See how clients rate Luwah Technologies on communication, expertise, timeliness, value, and overall experience.",
+    "What clients say about working with Luwah Technologies, including reviews on Google. Read them or leave your own.",
   path: "/reviews",
 });
 
@@ -28,6 +29,7 @@ export default async function ReviewsPage() {
         </h1>
       </div>
       <ReviewsSection reviews={reviews} />
+      <GoogleReviews />
     </div>
   );
 }

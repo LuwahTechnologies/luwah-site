@@ -730,3 +730,12 @@ iframe:focus,
 :has(.a11y-embed-slot) {
   min-width: 0;
 }
+
+/* Internal invoice builder print view. Hides everything except .invoice-print,
+   including the header, footer and fixed widgets rendered outside the page body. */
+@media print {
+  body:has(.invoice-print) * { visibility: hidden; }
+  body:has(.invoice-print) .invoice-print,
+  body:has(.invoice-print) .invoice-print * { visibility: visible; }
+  body:has(.invoice-print) .invoice-print { position: absolute; inset: 0 auto auto 0; width: 100%; color: #000; background: #fff; }
+}

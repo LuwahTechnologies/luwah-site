@@ -22,7 +22,6 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/services", label: "Automation" },
       { href: "/web-design", label: "Web Design" },
-      { href: "/pricing", label: "Project Levels" },
       { href: "/process", label: "Our Process" },
     ],
   },
@@ -148,14 +147,21 @@ export function Header() {
                 </AnimatePresence>
               </div>
             ))}
+            <Link
+              href="/contact"
+              className="nav-link inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-200"
+              style={{ color: "var(--color-text-secondary)" }}
+            >
+              Contact
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
             <SearchModal />
             <span className="hidden lg:block">
               {/* Compact CTA: half the default btn-primary padding, same font size. */}
-              <Link href="/consultation" className="btn-primary" style={{ padding: "0.4rem 1rem" }}>
-                Get Started
+              <Link href="/consultation" className="btn-primary whitespace-nowrap" style={{ padding: "0.4rem 1rem" }}>
+                Book a Free Consultation
               </Link>
             </span>
             <button
@@ -217,8 +223,16 @@ export function Header() {
                   </div>
                 );
               })}
-              <Link href="/consultation" onClick={() => setMobileOpen(false)} className="btn-primary mt-6 text-center">
-                Get Started
+              <Link
+                href="/contact"
+                onClick={() => setMobileOpen(false)}
+                className="border-b py-4 text-lg font-semibold no-underline"
+                style={{ color: "var(--color-text-primary)", borderColor: "var(--color-border)" }}
+              >
+                Contact
+              </Link>
+              <Link href="/consultation" onClick={() => setMobileOpen(false)} className="btn-primary mt-6 whitespace-nowrap text-center">
+                Book a Free Consultation
               </Link>
             </div>
           </motion.div>

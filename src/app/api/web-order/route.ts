@@ -8,11 +8,28 @@ import { getWebCatalog } from "@/lib/getWebCatalog";
 import { computeOrderTotal } from "@/lib/webCatalog";
 import { notifyEmail } from "@/lib/notifyEmail";
 import { reportError } from "@/lib/report";
+import { EMAIL_RE } from "@/lib/intakeOptions";
+
+// supportPlanKey and extraPages are legacy keys from order tabs opened before
+// the quote form shipped. They are accepted and ignored.
+const ALLOWED_KEYS = new Set([
+  "fullName", "email", "phone", "businessName", "tierKey", "addonKeys", "notes",
+  "turnstile_token", "extraPages", "supportPlanKey",
+]);
+
+function cleanString(v: unknown, max: number): string {
+  return typeof v === "string" ? v.slice(0, max) : "";
+}
+function cleanArray(v: unknown, maxItems: number): string[] {
+  return Array.isArray(v)
+    ? v.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 64)).slice(0, maxItems)
+    : [];
+}
 
 /**
  * POST /api/web-order
- * Receives a web-build order from the /order configurator. Verifies Turnstile,
- * recomputes the total server-side from the catalog, stores it as a `webOrder`
+ * Receives a quote request from the /order form. Verifies Turnstile,
+ * computes the total server-side for internal use, stores it as a `webOrder`
  * document for the admin Studio, and optionally forwards to n8n.
  */
 export async function POST(request: Request) {
@@ -25,38 +42,63 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const parsed: unknown = await request.json().catch(() => null);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    const raw = parsed as Record<string, unknown>;
 
-    if (!body.fullName || !body.email || !body.tierKey) {
+    const unexpected = Object.keys(raw).find((k) => !ALLOWED_KEYS.has(k));
+    if (unexpected !== undefined) {
+      return NextResponse.json({ error: `Unexpected field: ${unexpected}` }, { status: 400 });
+    }
+
+    const fullName = cleanString(raw.fullName, 120).trim();
+    const email = cleanString(raw.email, 254).trim();
+    const phone = cleanString(raw.phone, 40).trim();
+    const businessName = cleanString(raw.businessName, 160).trim();
+    const tierKey = cleanString(raw.tierKey, 64).trim();
+    const notes = cleanString(raw.notes, 2000).trim();
+
+    if (!fullName || !email || !tierKey) {
       return NextResponse.json(
         { error: "Missing required fields: name, email, tier" },
         { status: 400 }
       );
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(body.email)) {
+    if (!EMAIL_RE.test(email)) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
 
-    if (!(await verifyTurnstile(body.turnstile_token))) {
+    // Load the catalog. Unknown tiers fail before Turnstile runs.
+    const catalog = await getWebCatalog({ failOpen: true });
+    const tier = catalog.tiers.find((t) => t.key === tierKey);
+    if (!tier) {
+      return NextResponse.json({ error: "Unknown option" }, { status: 400 });
+    }
+
+    if (!(await verifyTurnstile(typeof raw.turnstile_token === "string" ? raw.turnstile_token : undefined))) {
       return NextResponse.json({ error: "Bot verification failed" }, { status: 403 });
     }
 
-    // Recompute the total from the catalog. The client value is never trusted.
-    const catalog = await getWebCatalog({ failOpen: true });
-    // Keep only add-ons a client may order. Hosting tiers are set by Luwah, and
-    // an old tab or a hand-built request could still send them.
-    const addonKeys: string[] = (Array.isArray(body.addonKeys) ? body.addonKeys : []).filter(
-      (k: unknown) => catalog.addons.some((a) => a.key === k && a.orderable !== false)
+    // Keep only add-ons a client may order and the tier does not already bundle.
+    // Hosting tiers are set by Luwah. Everything else is dropped silently.
+    const addonKeys = cleanArray(raw.addonKeys, 20).filter((k) =>
+      catalog.addons.some(
+        (a) =>
+          a.key === k &&
+          a.orderable !== false &&
+          !(tier.includedAddons || []).includes(k) &&
+          !(a.includedIn || []).includes(tierKey)
+      )
     );
-    const extraPages = Number.isInteger(body.extraPages) ? body.extraPages : 0;
-    const totals = computeOrderTotal(catalog, {
-      tierKey: body.tierKey,
-      addonKeys,
-      extraPages,
-    });
+
+    // The total is computed on the server for internal use only. extraPages is
+    // a tolerated legacy key and its value is ignored.
+    const extraPages = 0;
+    const totals = computeOrderTotal(catalog, { tierKey, addonKeys, extraPages });
     if (!totals.tierName) {
-      return NextResponse.json({ error: "Unknown tier" }, { status: 400 });
+      return NextResponse.json({ error: "Unknown option" }, { status: 400 });
     }
 
     const submissionId = crypto.randomUUID();
@@ -74,18 +116,18 @@ export async function POST(request: Request) {
           _type: "webOrder",
           status: "new",
           submissionId,
-          fullName: String(body.fullName).slice(0, 200),
-          email: String(body.email).slice(0, 200),
-          phone: body.phone ? String(body.phone).slice(0, 50) : "",
-          businessName: body.businessName ? String(body.businessName).slice(0, 200) : "",
-          tierKey: body.tierKey,
+          fullName,
+          email,
+          phone,
+          businessName,
+          tierKey,
           tierName: totals.tierName,
           extraPages,
           addonKeys,
-          supportPlanKey: body.supportPlanKey || "",
+          supportPlanKey: "",
           estimatedTotal: totals.total,
           hasVariableItems: totals.hasVariableItems,
-          notes: body.notes ? String(body.notes).slice(0, 2000) : "",
+          notes,
           submittedAt,
           ipHash,
         });
@@ -97,20 +139,19 @@ export async function POST(request: Request) {
 
     if (stored) {
       await notifyEmail({
-        subject: `New Luwah Technologies Web Order from ${String(body.fullName).slice(0, 200)}`,
+        subject: `New Luwah Technologies Web Order from ${fullName}`,
         heading: `New web order: ${totals.tierName}`,
         badge: "New Order",
         rows: [
-          { label: "Name", value: String(body.fullName).slice(0, 200) },
-          { label: "Email", value: String(body.email).slice(0, 200) },
-          { label: "Phone", value: body.phone ? String(body.phone).slice(0, 50) : "" },
-          { label: "Business", value: body.businessName ? String(body.businessName).slice(0, 200) : "" },
+          { label: "Name", value: fullName },
+          { label: "Email", value: email },
+          { label: "Phone", value: phone },
+          { label: "Business", value: businessName },
           { label: "Tier", value: totals.tierName },
           { label: "Add-ons", value: addonKeys.join(", ") },
-          { label: "Support plan", value: body.supportPlanKey || "" },
           { label: "Estimated total", value: `$${totals.total.toLocaleString("en-US")}${totals.hasVariableItems ? " + quoted items" : ""}` },
         ],
-        quote: body.notes ? String(body.notes).slice(0, 1000) : "",
+        quote: notes.slice(0, 1000),
         note: "Logged in Studio under Web Orders. Send a quote within 24 to 48 hours.",
         ctaUrl: "https://luwahtechnologies.com/studio/structure/webOrders",
         ctaLabel: "View in Studio",
@@ -124,18 +165,18 @@ export async function POST(request: Request) {
       const payload = {
         form_type: "web-order",
         submission_id: submissionId,
-        fullName: body.fullName,
-        email: body.email,
-        phone: body.phone || "",
-        businessName: body.businessName || "",
-        tierKey: body.tierKey,
+        fullName,
+        email,
+        phone,
+        businessName,
+        tierKey,
         tierName: totals.tierName,
         addonKeys,
         extraPages,
-        supportPlanKey: body.supportPlanKey || "",
+        supportPlanKey: "",
         estimatedTotal: totals.total,
         hasVariableItems: totals.hasVariableItems,
-        notes: body.notes || "",
+        notes,
         metadata: { submitted_at: submittedAt, ip_hash: ipHash },
       };
       try {
@@ -164,7 +205,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       submission_id: submissionId,
-      estimatedTotal: totals.total,
     });
   } catch (error) {
     reportError("api.web-order", error);

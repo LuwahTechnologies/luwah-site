@@ -33,12 +33,12 @@ const FAQS = [
   {
     question: "How much does workflow automation cost?",
     answer:
-      "Quick wins start at $150, core projects at $300, and premium integrations at $750+. Automation Care plans run $85 to $175 per month. Every project gets a fixed-price quote. No surprises, no hourly billing that spirals. The consultation is free.",
+      "Every project gets a fixed quote after a free consultation. You see the full price before any work starts. Book a consultation or request a website quote to get yours.",
   },
   {
     question: "Do I need to pay monthly fees for automation?",
     answer:
-      "Not necessarily. Most projects are one-time builds you own outright. Some solutions benefit from ongoing hosting or care ($85 to $175 per month), but that's optional. We'll always tell you upfront if a solution has recurring costs.",
+      "Not necessarily. Most projects are one-time builds you own outright. Some solutions benefit from ongoing hosting or a care plan, but that is optional. We always tell you upfront if a solution has recurring costs.",
   },
 ];
 

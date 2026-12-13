@@ -22,6 +22,9 @@ const OPTIONAL: Record<string, string> = {
   NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL: "forwarding partial leads to n8n",
   N8N_WEB_WEBHOOK_URL: "forwarding web orders and build intakes to n8n",
   RESEND_API_KEY: "emailing you when an intake or review is submitted",
+  INVOICE_PATH_TOKEN: "invoice builder, all three or none (INVOICE_PATH_TOKEN, INVOICE_ADMIN_SECRET, INVOICE_SESSION_SECRET)",
+  INVOICE_ADMIN_SECRET: "invoice builder, all three or none",
+  INVOICE_SESSION_SECRET: "invoice builder, all three or none",
   NOTIFY_EMAIL_TO: "recipient for submission emails (defaults to hello@luwahtechnologies.com)",
 };
 

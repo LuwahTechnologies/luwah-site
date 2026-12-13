@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 const SERVICE_CATEGORIES = [
@@ -82,6 +83,12 @@ export function ServicesContent() {
                 need systems to talk to each other, reports that show actual
                 profit, or customers that keep coming back
                 automatically. That&apos;s where standard tools fall short.
+              </p>
+              <p
+                className="mt-4 text-sm font-semibold"
+                style={{ color: "var(--color-copper)" }}
+              >
+                Fixed-price projects start at $150.
               </p>
             </div>
             <div
@@ -176,6 +183,11 @@ export function ServicesContent() {
                             </p>
                           </div>
                         ))}
+                      </div>
+                      <div className="px-6 pb-6">
+                        <Link href="/consultation" className="btn-primary">
+                          Book a Free Consultation
+                        </Link>
                       </div>
                     </motion.div>
                   )}

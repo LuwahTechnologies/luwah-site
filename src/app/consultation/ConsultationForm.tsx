@@ -6,6 +6,7 @@ import { ArrowRight, ArrowLeft, Check } from "lucide-react";
 import { capturePartialLead } from "@/lib/capturePartialLead";
 import { submitIntakeForm } from "@/lib/intakePayload";
 import { Turnstile } from "@/components/Turnstile";
+import { trackEvent } from "@/components/Analytics";
 
 const INDUSTRIES = [
   "Salon / Beauty / Barbershop",
@@ -148,6 +149,7 @@ export function ConsultationForm() {
         },
       });
       setStatus("sent");
+      trackEvent("generate_lead", { form_name: "consultation" });
       setTimeout(() => {
         setForm(INITIAL);
         setStep(0);
@@ -223,15 +225,27 @@ export function ConsultationForm() {
             Book a free consultation
           </h1>
           <p
-            className="mx-auto mb-12 max-w-md text-center text-sm"
+            className="mx-auto mb-2 max-w-md text-center text-sm"
             style={{ color: "var(--color-text-secondary)" }}
           >
             30 minutes, focused entirely on your business. You&apos;ll hear
             from Daniel within 24 hours.
           </p>
+          <p
+            className="mx-auto mb-10 max-w-md text-center text-sm"
+            style={{ color: "var(--color-text-secondary)" }}
+          >
+            Prefer email? Write to{" "}
+            <a
+              href="mailto:hello@luwahtechnologies.com"
+              className="inline-flex min-h-11 items-center underline"
+            >
+              hello@luwahtechnologies.com
+            </a>
+          </p>
 
           {/* Progress */}
-          <div className="mb-10 flex items-center justify-center gap-3">
+          <div className="mb-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             {STEPS.map((s, i) => (
               <div key={s} className="flex items-center gap-3">
                 <button
