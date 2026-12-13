@@ -38,10 +38,19 @@ const nextConfig = {
           { key: "X-Build-Id", value: process.env.NEXT_PUBLIC_BUILD_ID || "unknown" },
         ],
       },
+      // Internal invoice builder. Keep it out of indexes and caches.
+      {
+        source: "/ib/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
     ];
   },
   async redirects() {
     return [
+      { source: "/pricing", destination: "/services", permanent: true },
       {
         source: "/hub",
         destination: "https://links.luwahtechnologies.com/@hub",

@@ -35,5 +35,17 @@ export function tracesSampler({
   name: string;
   inheritOrSampleWith: (fallbackSampleRate: number) => number;
 }): number {
+  // /ib/<token> carries a secret in the path. Never trace it.
+  if (name.includes("/ib/")) return 0;
   return name.includes("/api/health") ? 0 : inheritOrSampleWith(1.0);
+}
+
+/**
+ * Drops any event whose request URL holds the secret invoice path. Sentry
+ * strips query strings but not path segments, so the token would be stored.
+ */
+export function dropInvoicePath<T extends { request?: { url?: string } }>(
+  event: T
+): T | null {
+  return event.request?.url?.includes("/ib/") ? null : event;
 }

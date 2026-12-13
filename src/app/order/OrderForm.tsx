@@ -1,12 +1,11 @@
 "use client";
 
-import { useMemo, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Info, ArrowLeft, ArrowRight } from "lucide-react";
 import { Turnstile } from "@/components/Turnstile";
-import { type WebCatalog, computeOrderTotal } from "@/lib/webCatalog";
-
-const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
+import { trackEvent } from "@/components/Analytics";
+import { EMAIL_RE } from "@/lib/emailRe";
+import type { PublicCatalog } from "@/lib/publicCatalog";
 
 const inputStyle: React.CSSProperties = {
   backgroundColor: "var(--color-bg-input)",
@@ -15,281 +14,248 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "var(--font-body)",
 };
 
-const STEPS = ["Option", "Add-ons", "Support", "Your details"];
+const inputClass = "min-h-11 w-full rounded-lg px-4 py-3 text-base intake-focus sm:text-sm";
+const labelClass = "mb-1.5 block text-sm font-medium";
+const NOTES_MAX = 2000;
+const NOTES_COUNT_AT = 1800;
 
-export function OrderForm({ catalog }: { catalog: WebCatalog }) {
-  // Quote-only tiers (Custom Build) go through a consultation, not this form.
-  const orderableTiers = catalog.tiers.filter((t) => !t.cta);
-  const quoteTier = catalog.tiers.find((t) => t.cta);
-  const firstTier = orderableTiers.find((t) => t.highlight) || orderableTiers[0];
-  const [step, setStep] = useState(0);
-  const [tierKey, setTierKey] = useState(firstTier?.key || "");
-  const [addonKeys, setAddonKeys] = useState<string[]>([]);
-  const [extraPages, setExtraPages] = useState(0);
-  const [supportPlanKey, setSupportPlanKey] = useState("");
+type FieldName = "fullName" | "email" | "tierKey" | "turnstile";
+
+export function OrderForm({ catalog }: { catalog: PublicCatalog }) {
   const [form, setForm] = useState({ fullName: "", email: "", phone: "", businessName: "", notes: "" });
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [tierKey, setTierKey] = useState("");
+  const [addonKeys, setAddonKeys] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [resetSignal, setResetSignal] = useState(0);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const tierRef = useRef<HTMLSelectElement>(null);
+  const sentRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (status === "sent") sentRef.current?.focus();
+  }, [status]);
 
   const handleToken = useCallback((t: string) => setTurnstileToken(t), []);
   const handleExpire = useCallback(() => setTurnstileToken(null), []);
 
+  if (catalog.tiers.length === 0) {
+    return (
+      <p className="card p-6 text-sm" style={{ color: "var(--color-text-secondary)" }}>
+        Website quotes are paused. Email hello@luwahtechnologies.com.
+      </p>
+    );
+  }
+
   const tier = catalog.tiers.find((t) => t.key === tierKey);
-  const included = useMemo(() => new Set(tier?.includedAddons || []), [tier]);
+  const isIncluded = (addonIncludedIn: string[]) => !!tierKey && addonIncludedIn.includes(tierKey);
 
-  const totals = useMemo(
-    () => computeOrderTotal(catalog, { tierKey, addonKeys, extraPages }),
-    [catalog, tierKey, addonKeys, extraPages]
-  );
-
-  const toggleAddon = (key: string) => {
-    if (included.has(key)) return;
+  const toggleAddon = (key: string) =>
     setAddonKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
-  };
-  const toggleInfo = (key: string) =>
-    setExpanded((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
 
-  const canAdvance = () => {
-    if (step === 0) return !!tierKey;
-    if (step === 3) return form.fullName.trim() && form.email.trim() && !!turnstileToken;
-    return true;
+  const validate = () => {
+    const next: Partial<Record<FieldName, string>> = {};
+    if (!form.fullName.trim()) next.fullName = "Enter your full name.";
+    const email = form.email.trim();
+    if (!email) next.email = "Enter your email address.";
+    else if (!EMAIL_RE.test(email)) next.email = "Enter a valid email address.";
+    if (!tierKey) next.tierKey = "Choose an option.";
+    if (!turnstileToken) next.turnstile = "Complete the security check above.";
+    setErrors(next);
+    if (next.fullName) nameRef.current?.focus();
+    else if (next.email) emailRef.current?.focus();
+    else if (next.tierKey) tierRef.current?.focus();
+    return Object.keys(next).length === 0;
   };
-  const last = STEPS.length - 1;
 
-  const handleSubmit = async () => {
-    if (!canAdvance() || status === "sending") return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    if (!validate()) return;
     setStatus("sending");
     try {
-      const sendAddons = addonKeys.filter((k) => !included.has(k));
+      const sendAddons = addonKeys.filter((k) => {
+        const a = catalog.addons.find((x) => x.key === k);
+        return a && !isIncluded(a.includedIn);
+      });
       const res = await fetch("/api/web-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          businessName: form.businessName.trim(),
           tierKey,
           addonKeys: sendAddons,
-          extraPages: tier?.perPage ? extraPages : 0,
-          supportPlanKey,
+          notes: form.notes.trim(),
           turnstile_token: turnstileToken,
         }),
       });
       if (!res.ok) throw new Error("Failed");
       setStatus("sent");
+      trackEvent("generate_lead", { form_name: "order_quote" });
     } catch {
+      setTurnstileToken(null);
+      setResetSignal((n) => n + 1);
       setStatus("error");
     }
   };
 
   if (status === "sent") {
     return (
-      <div className="card mx-auto max-w-xl p-10 text-center">
-        <h2 className="mb-3 text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>Order received</h2>
+      <div className="card mx-auto max-w-xl p-6 text-center sm:p-10">
+        <h2 ref={sentRef} tabIndex={-1} className="mb-3 text-2xl font-bold intake-focus" style={{ fontFamily: "var(--font-display)" }}>
+          Request received
+        </h2>
         <p className="mb-6 text-sm" style={{ color: "var(--color-text-secondary)" }}>
           Thanks. We will send a quote within 24 to 48 hours. To speed up the build, complete the
           intake form next so we have your brand, pages, and content.
         </p>
-        <Link href="/intake/website" className="btn-primary">Continue to build intake</Link>
+        <Link href="/intake/website" className="btn-primary">
+          Continue to build intake
+        </Link>
       </div>
     );
   }
 
+  const errorStyle: React.CSSProperties = { color: "#ef4444" };
+
   return (
-    <div className="mx-auto max-w-2xl">
-      {/* Progress chips */}
-      <div className="mb-8 flex flex-wrap gap-2">
-        {STEPS.map((label, i) => (
-          <span key={label} className="rounded-full px-3 py-1 text-xs"
-            style={{
-              backgroundColor: i === step ? "var(--color-copper)" : "var(--color-bg-input)",
-              color: i === step ? "#fff" : "var(--color-text-muted)",
-              border: "1px solid var(--color-border)",
-            }}>
-            {i + 1}. {label}
-          </span>
-        ))}
-      </div>
-
-      {/* Step 0: tier */}
-      {step === 0 && (
-        <>
-          <h2 className="mb-4 text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>Choose your option</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {orderableTiers.map((t) => {
-              const active = t.key === tierKey;
-              return (
-                <button key={t.key} type="button" onClick={() => setTierKey(t.key)}
-                  className="card p-5 text-left transition-all"
-                  style={{ borderColor: active ? "var(--color-copper)" : "var(--color-border)" }}>
-                  <div className="flex items-baseline justify-between">
-                    <span className="font-semibold" style={{ fontFamily: "var(--font-display)" }}>{t.name}</span>
-                    <span className="text-lg font-bold" style={{ color: "var(--color-copper)" }}>{t.priceLabel}</span>
-                  </div>
-                  <p className="mt-1 text-xs" style={{ color: "var(--color-text-muted)" }}>{t.pages}</p>
-                  <p className="mt-2 text-sm" style={{ color: "var(--color-text-secondary)" }}>{t.summary}</p>
-                </button>
-              );
-            })}
-          </div>
-          {quoteTier?.cta && (
-            <p className="mt-4 text-sm" style={{ color: "var(--color-text-secondary)" }}>
-              Need something custom? {quoteTier.name}{typeof quoteTier.price === "number" ? ` starts at ${fmt(quoteTier.price)}` : ""} and is quoted after a discovery call.{" "}
-              <Link href={quoteTier.cta.href} className="underline" style={{ color: "var(--color-copper)" }}>{quoteTier.cta.label}</Link>
-            </p>
-          )}
-          {tier?.perPage && (
-            <div className="mt-6">
-              <label className="mb-1.5 block text-sm font-medium">
-                Extra pages (beyond the 4 included): {fmt(catalog.perPagePrice)} each
-              </label>
-              <input type="number" min={0} max={50} value={extraPages}
-                onChange={(e) => setExtraPages(Math.max(0, parseInt(e.target.value) || 0))}
-                className="w-32 rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-            </div>
-          )}
-        </>
-      )}
-
-      {/* Step 1: add-ons */}
-      {step === 1 && (
-        <>
-          <h2 className="mb-1 text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>Add-ons</h2>
-          <p className="mb-4 text-sm" style={{ color: "var(--color-text-muted)" }}>
-            Tap the i for a quick explanation of any add-on.
-          </p>
-          <div className="flex flex-col gap-2">
-            {catalog.addons.filter((a) => a.orderable !== false).map((a) => {
-              const isIncluded = included.has(a.key);
-              const checked = isIncluded || addonKeys.includes(a.key);
-              const open = expanded.includes(a.key);
-              return (
-                <div key={a.key} className="card overflow-hidden"
-                  style={{ borderColor: checked ? "var(--color-copper-border)" : undefined, opacity: isIncluded ? 0.75 : 1 }}>
-                  <div className="flex items-center justify-between p-4">
-                    <button type="button" onClick={() => toggleAddon(a.key)} disabled={isIncluded}
-                      className="flex flex-1 items-center gap-3 text-left"
-                      style={{ background: "none", border: "none", cursor: isIncluded ? "default" : "pointer" }}>
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded"
-                        style={{ border: "1px solid var(--color-border)", backgroundColor: checked ? "var(--color-copper)" : "transparent" }}>
-                        {checked && <Check size={13} color="#fff" />}
-                      </span>
-                      <span className="text-sm">{a.name}</span>
-                    </button>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                        {isIncluded ? "Included" : a.oneTimeLabel}{a.monthlyLabel ? ` · ${a.monthlyLabel}` : ""}
-                      </span>
-                      {a.description && (
-                        <button type="button" onClick={() => toggleInfo(a.key)} aria-label={`About ${a.name}`}
-                          style={{ background: "none", border: "none", cursor: "pointer", padding: 2, lineHeight: 0 }}>
-                          <Info size={16} style={{ color: open ? "var(--color-copper)" : "var(--color-text-muted)" }} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  {open && a.description && (
-                    <p className="border-t px-4 py-3 text-xs leading-relaxed"
-                      style={{ borderColor: "var(--color-border)", color: "var(--color-text-secondary)" }}>
-                      {a.description}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
-
-      {/* Step 2: support */}
-      {step === 2 && (
-        <>
-          <h2 className="mb-1 text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>Ongoing support</h2>
-          <p className="mb-4 text-sm" style={{ color: "var(--color-text-muted)" }}>Optional. You can decide later.</p>
-          <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => setSupportPlanKey("")}
-              className="card flex items-center justify-between p-4 text-left"
-              style={{ borderColor: supportPlanKey === "" ? "var(--color-copper)" : "var(--color-border)" }}>
-              <span className="text-sm">No plan / decide later</span>
-            </button>
-            {catalog.supportPlans.map((p) => (
-              <button key={p.key} type="button" onClick={() => setSupportPlanKey(p.key)}
-                className="card flex flex-col p-4 text-left"
-                style={{ borderColor: supportPlanKey === p.key ? "var(--color-copper)" : "var(--color-border)" }}>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold">{p.name}</span>
-                  <span className="text-sm" style={{ color: "var(--color-copper)" }}>{p.priceLabel}</span>
-                </div>
-                <span className="mt-1 text-xs" style={{ color: "var(--color-text-muted)" }}>{p.includes}</span>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* Step 3: details */}
-      {step === 3 && (
-        <>
-          <h2 className="mb-4 text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>Your details</h2>
-          <div className="mb-4 grid gap-4 sm:grid-cols-2">
-            <input placeholder="Full name *" value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-            <input placeholder="Email *" type="email" value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-            <input placeholder="Phone" value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-            <input placeholder="Business name" value={form.businessName}
-              onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-              className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-          </div>
-          <textarea placeholder="Anything else about your project?" rows={3} value={form.notes}
-            onChange={(e) => setForm({ ...form, notes: e.target.value })}
-            className="mb-6 w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-          <Turnstile onToken={handleToken} onExpire={handleExpire} />
-        </>
-      )}
-
-      {/* Running total */}
-      <div className="card mt-8 flex items-center justify-between p-5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>Fields marked * are required.</p>
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
-            Estimated one-time total
-          </p>
-          {totals.hasVariableItems && (
-            <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Plus quoted items.</p>
-          )}
+          <label htmlFor="order-name" className={labelClass}>Full name *</label>
+          <input id="order-name" ref={nameRef} type="text" autoComplete="name" required
+            maxLength={120} value={form.fullName}
+            aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "order-name-err" : undefined}
+            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+            className={inputClass} style={inputStyle} />
+          {errors.fullName && <p id="order-name-err" className="mt-1 text-xs" style={errorStyle}>{errors.fullName}</p>}
         </div>
-        <p className="text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{fmt(totals.total)}</p>
+        <div>
+          <label htmlFor="order-email" className={labelClass}>Email *</label>
+          <input id="order-email" ref={emailRef} type="email" autoComplete="email" required
+            maxLength={254} value={form.email}
+            aria-invalid={!!errors.email} aria-describedby={errors.email ? "order-email-err" : undefined}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            className={inputClass} style={inputStyle} />
+          {errors.email && <p id="order-email-err" className="mt-1 text-xs" style={errorStyle}>{errors.email}</p>}
+        </div>
       </div>
 
-      {/* Nav */}
-      <div className="mt-6 flex items-center justify-between">
-        {step > 0 ? (
-          <button type="button" onClick={() => setStep(step - 1)} className="btn-secondary flex items-center gap-2">
-            <ArrowLeft size={16} /> Back
-          </button>
-        ) : <div />}
-        {step < last ? (
-          <button type="button" onClick={() => canAdvance() && setStep(step + 1)} disabled={!canAdvance()}
-            className="btn-primary flex items-center gap-2" style={{ opacity: canAdvance() ? 1 : 0.5 }}>
-            Next <ArrowRight size={16} />
-          </button>
-        ) : (
-          <button type="button" onClick={handleSubmit} disabled={!canAdvance() || status === "sending"}
-            className="btn-primary flex items-center gap-2" style={{ opacity: canAdvance() ? 1 : 0.5 }}>
-            {status === "sending" ? "Submitting..." : "Submit order request"} {status !== "sending" && <Check size={16} />}
-          </button>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="order-phone" className={labelClass}>Phone</label>
+          <input id="order-phone" type="tel" autoComplete="tel" maxLength={40} value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            className={inputClass} style={inputStyle} />
+        </div>
+        <div>
+          <label htmlFor="order-business" className={labelClass}>Business name</label>
+          <input id="order-business" type="text" autoComplete="organization" maxLength={160}
+            value={form.businessName}
+            onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+            className={inputClass} style={inputStyle} />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="order-tier" className={labelClass}>Which option fits best? *</label>
+        <select id="order-tier" ref={tierRef} required value={tierKey}
+          aria-invalid={!!errors.tierKey} aria-describedby={errors.tierKey ? "order-tier-err" : undefined}
+          onChange={(e) => setTierKey(e.target.value)}
+          className={inputClass} style={inputStyle}>
+          <option value="" disabled>Choose an option</option>
+          {catalog.tiers.map((t) => (
+            <option key={t.key} value={t.key}>{t.pages ? `${t.name}: ${t.pages}` : t.name}</option>
+          ))}
+        </select>
+        {errors.tierKey && <p id="order-tier-err" className="mt-1 text-xs" style={errorStyle}>{errors.tierKey}</p>}
+
+        {tier && (
+          <div className="mt-3 text-sm" style={{ color: "var(--color-text-secondary)" }}>
+            {tier.summary && <p className="mb-2">{tier.summary}</p>}
+            {tier.features.length > 0 && (
+              <ul className="list-disc pl-5">
+                {tier.features.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+            )}
+            {tier.quoteOnly && <p className="mt-2 font-medium">Quoted after a discovery call.</p>}
+          </div>
         )}
       </div>
 
-      {status === "error" && (
-        <p className="mt-4 text-center text-sm" style={{ color: "#ef4444" }}>
-          Something went wrong. Please try again or email hello@luwahtechnologies.com
-        </p>
+      {catalog.addons.length > 0 && (
+        <details className="card">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-sm font-medium">
+            Add features (optional)
+          </summary>
+          <fieldset className="flex flex-col gap-1 px-4 pb-4">
+            <legend className="sr-only">Optional features</legend>
+            {catalog.addons.map((a) => {
+              const included = isIncluded(a.includedIn);
+              const checked = included || addonKeys.includes(a.key);
+              const id = `order-addon-${a.key}`;
+              return (
+                <label key={a.key} htmlFor={id}
+                  className="flex min-h-11 items-start gap-3 py-2"
+                  style={{ opacity: included ? 0.75 : 1, cursor: included ? "default" : "pointer" }}>
+                  <input id={id} type="checkbox" checked={checked} disabled={included}
+                    onChange={() => toggleAddon(a.key)}
+                    className="mt-0.5 h-5 w-5 shrink-0" />
+                  <span className="text-sm">
+                    {a.name}
+                    {included && (
+                      <span className="ml-2 text-xs" style={{ color: "var(--color-copper)" }}>
+                        Included in this option
+                      </span>
+                    )}
+                    {a.description && (
+                      <span className="mt-0.5 block text-xs" style={{ color: "var(--color-text-muted)" }}>
+                        {a.description}
+                      </span>
+                    )}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+        </details>
       )}
-      <p className="mt-6 text-center text-xs" style={{ color: "var(--color-text-muted)" }}>{catalog.legal}</p>
-    </div>
+
+      <div>
+        <label htmlFor="order-notes" className={labelClass}>Notes</label>
+        <textarea id="order-notes" rows={4} maxLength={NOTES_MAX} value={form.notes}
+          onChange={(e) => setForm({ ...form, notes: e.target.value })}
+          className={inputClass} style={inputStyle} />
+        {form.notes.length > NOTES_COUNT_AT && (
+          <p className="mt-1 text-xs" style={{ color: "var(--color-text-muted)" }}>
+            {form.notes.length} of {NOTES_MAX}
+          </p>
+        )}
+      </div>
+
+      <div className="a11y-embed-slot max-w-full min-w-0 overflow-x-auto">
+        <Turnstile onToken={handleToken} onExpire={handleExpire} resetSignal={resetSignal} />
+      </div>
+      {errors.turnstile && <p role="alert" className="text-xs" style={errorStyle}>{errors.turnstile}</p>}
+
+      <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"}
+        className="btn-primary min-h-11 w-full justify-center">
+        {status === "sending" ? "Sending..." : "Request a Quote"}
+      </button>
+
+      <div role="alert">
+        {status === "error" && (
+          <p className="text-center text-sm" style={errorStyle}>
+            Something went wrong. Please try again or email hello@luwahtechnologies.com.
+          </p>
+        )}
+      </div>
+    </form>
   );
 }

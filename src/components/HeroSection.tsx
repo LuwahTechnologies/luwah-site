@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { DeferredVideo } from "@/components/DeferredVideo";
 
 interface HeroContent {
@@ -15,7 +16,7 @@ interface HeroContent {
 // hero always renders even before any content is entered in Studio.
 const DEFAULTS = {
   eyebrow: "Workflow automation for small businesses",
-  headline: "Automation Consulting",
+  headline: "We automate lead follow-up for small businesses, so no lead goes cold.",
   subhead:
     "We build automations across platforms (from cloud workflows to native scripts) so you can eliminate repetitive tasks, cut costs, and focus on work that matters.",
   primaryCtaLabel: "Book a Free Consultation",
@@ -23,6 +24,8 @@ const DEFAULTS = {
   secondaryCtaLabel: "See Our Work",
   secondaryCtaHref: "/work",
 };
+
+const HERO_POINTS = ["Lead follow-up", "Reporting", "Customer messages and intake"];
 
 // Drop undefined/empty values so they do not override a non-empty default.
 function stripEmpty(obj?: HeroContent): Partial<HeroContent> {
@@ -73,18 +76,35 @@ export function HeroSection({ content }: { content?: HeroContent }) {
           </div>
 
           <h1
-            className="mx-auto mb-6 text-4xl font-bold whitespace-nowrap md:text-7xl lg:text-8xl"
+            className="mx-auto mb-6 max-w-4xl text-balance text-3xl font-bold sm:text-4xl md:text-6xl lg:text-7xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {c.headline}
           </h1>
 
           <p
-            className="mx-auto mb-10 max-w-xl text-lg"
+            className="mx-auto mb-6 max-w-xl text-lg"
             style={{ color: "var(--color-text-secondary)", lineHeight: 1.7 }}
           >
             {c.subhead}
           </p>
+
+          <ul
+            role="list"
+            className="mx-auto mb-10 flex w-fit flex-col items-start gap-2 text-left text-sm sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-6"
+            style={{ color: "var(--color-text-secondary)" }}
+          >
+            {HERO_POINTS.map((point) => (
+              <li key={point} className="flex items-center gap-2">
+                <Check
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: "var(--color-copper)" }}
+                  aria-hidden="true"
+                />
+                {point}
+              </li>
+            ))}
+          </ul>
 
           <div className="flex flex-wrap justify-center gap-3">
             <Link href={c.primaryCtaHref} className="btn-primary">

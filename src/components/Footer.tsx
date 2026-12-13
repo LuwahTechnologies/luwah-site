@@ -8,7 +8,6 @@ const FOOTER_LINKS = {
   services: [
     { href: "/services", label: "Services" },
     { href: "/work", label: "Work" },
-    { href: "/pricing", label: "Pricing" },
     { href: "/consultation", label: "Free Consultation" },
   ],
   company: [
@@ -22,7 +21,7 @@ const FOOTER_LINKS = {
     { href: "/privacy", label: "Privacy Policy" },
     { href: "/accessibility-statement", label: "Accessibility" },
     { href: "/agreements", label: "Client Agreements" },
-    { href: "/#faq", label: "FAQ" },
+    { href: "/faq", label: "FAQ" },
   ],
 };
 
@@ -87,7 +86,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:gap-16">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-10">
 
           {(
             [
@@ -103,13 +102,13 @@ export function Footer() {
               >
                 {section.title}
               </h3>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col">
                 {section.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
                       {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="footer-link text-sm no-underline transition-colors duration-200"
+                      className="footer-link inline-flex min-h-11 items-center text-sm no-underline transition-colors duration-200"
                     >
                       {link.label}
                     </Link>
@@ -118,6 +117,44 @@ export function Footer() {
               </ul>
             </div>
           ))}
+
+          <div>
+            <h3
+              className="mb-4 text-xs font-semibold uppercase tracking-widest"
+              style={{ color: "var(--color-text-muted)" }}
+            >
+              Contact
+            </h3>
+            <ul className="flex flex-col">
+              <li>
+                <a
+                  href="mailto:hello@luwahtechnologies.com"
+                  className="footer-link inline-flex min-h-11 items-center break-all text-sm no-underline transition-colors duration-200"
+                >
+                  hello@luwahtechnologies.com
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+17204217184"
+                  className="footer-link inline-flex min-h-11 items-center text-sm no-underline transition-colors duration-200"
+                >
+                  (720) 421-7184
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://maps.app.goo.gl/YWThgDPBMUsTQNVD8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link inline-flex min-h-11 items-center text-sm no-underline transition-colors duration-200"
+                >
+                  Leave a Google review
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div

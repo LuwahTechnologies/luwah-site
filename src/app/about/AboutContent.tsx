@@ -14,7 +14,7 @@ const VALUES = [
     icon: Eye,
     title: "Honesty",
     description:
-      "Transparent pricing aligned with market rates and the highest ethical standards. Direct communication throughout every engagement, with clear expectations upfront.",
+      "A fixed quote before any work starts, and the highest ethical standards. Direct communication throughout every engagement, with clear expectations upfront.",
   },
   {
     icon: Star,

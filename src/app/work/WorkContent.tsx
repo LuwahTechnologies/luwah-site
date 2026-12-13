@@ -148,7 +148,7 @@ export function WorkContent({ projects }: { projects: ProjectSummary[] }) {
 
           <div className="mt-14 text-center">
             <Link href="/consultation" className="btn-primary">
-              Start Your Project
+              Book a Free Consultation
             </Link>
           </div>
         </div>

@@ -1,8 +1,10 @@
 /**
  * Catalog of web-build tiers, add-ons, and support plans.
  * The 2026 prices below are the seeded defaults. A Sanity `webCatalog`
- * singleton can override any of it without a deploy. The order form and the
- * services page both read getWebCatalog(), so editing one place updates both.
+ * singleton can override any of it without a deploy.
+ * Public pages render toPublicCatalog() from publicCatalog.ts, which strips
+ * every price. The full catalog is read only by /terms, the order API and
+ * the internal invoice builder.
  */
 export interface WebTier {
   key: string;
@@ -48,7 +50,7 @@ export interface WebCatalog {
 
 export const DEFAULT_CATALOG: WebCatalog = {
   intro:
-    "Five options, transparent pricing, and a working site in days. Every option includes build, deployment, and 30 days of support. Hosting is separate and you keep ownership of your code and data.",
+    "Five options and a working site in days. Every option includes build, deployment, and 30 days of support. Hosting is separate and you keep ownership of your code and data.",
   perPagePrice: 50,
   tiers: [
     {
@@ -76,7 +78,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
       summary: "Marketing website with contact forms.",
       perPage: true,
       features: [
-        "4 pages included (+$50 each add'l)",
+        "4 pages included, more pages available",
         "Responsive design, on-page SEO",
         "Contact form",
         "Deployment and SSL setup",
@@ -129,7 +131,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
         "Move off a locked platform",
         "Payments, a client portal or a CMS",
         "Review handling and monitoring",
-        "$500 kickoff deposit before discovery",
+        "Kickoff deposit before discovery",
         "90 days of priority support",
       ],
     },
@@ -140,11 +142,11 @@ export const DEFAULT_CATALOG: WebCatalog = {
     { key: "hosting-established", name: "Website hosting, Established", oneTime: 0, oneTimeLabel: "No setup fee", monthlyLabel: "$30/mo", orderable: false,
       description: "For larger sites that need more Render resources: more cron jobs, more custom domains, and more bandwidth. Includes everything in Basic. I choose the tier once I know your pages and what the site needs." },
     { key: "spreadsheet-leads", name: "Spreadsheet lead capture", oneTime: 100, oneTimeLabel: "+$100 per sheet", variable: true,
-      description: "Form submissions flow automatically into a Google Sheet you can sort, filter, and share. Priced per sheet." },
+      description: "Form submissions flow automatically into a Google Sheet you can sort, filter, and share. Quoted per sheet." },
     { key: "local-seo", name: "Local SEO setup", oneTime: 0, oneTimeLabel: "Priced per project", variable: true,
       description: "Setup that helps you show up in local Google searches and the map pack. Scoped and priced per project." },
     { key: "stripe", name: "Stripe payments", oneTime: 500, oneTimeLabel: "+$500", monthlyLabel: "2.9% + $0.30/tx",
-      description: "Accept card payments on your site through Stripe. The setup fee covers the integration. I set up the Stripe account in your name, and Stripe charges you 2.9% plus $0.30 per transaction." },
+      description: "Accept card payments on your site through Stripe. The setup fee covers the integration. I set up the Stripe account in your name, and Stripe charges you its standard fee per transaction." },
     { key: "sanity-cms", name: "Sanity CMS / blog module", oneTime: 450, oneTimeLabel: "+$450",
       description: "A simple dashboard to edit your site's text, images, and blog yourself, with no code. I set up the Sanity account in your name, and you pay any Sanity plan costs directly." },
     { key: "sentry", name: "Sentry error tracking", oneTime: 300, oneTimeLabel: "+$300",
@@ -154,7 +156,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
     { key: "slack", name: "Slack notifications", oneTime: 150, oneTimeLabel: "+$150",
       description: "Get a Slack message the moment a lead, order, or form submission comes in. I set up the connection to your Slack workspace, and you pay any Slack plan costs directly." },
     { key: "twilio", name: "Twilio SMS", oneTime: 500, oneTimeLabel: "+$500",
-      description: "Send and receive text messages, such as appointment reminders or SMS alerts to customers. I set up the Twilio account in your name, and Twilio bills your phone number, registration and texting fees to you directly. This price covers my setup." },
+      description: "Send and receive text messages, such as appointment reminders or SMS alerts to customers. I set up the Twilio account in your name, and Twilio bills your phone number, registration and texting fees to you directly. The setup fee covers my work." },
     { key: "admin-account", name: "Admin account", oneTime: 800, oneTimeLabel: "From $800", variable: true,
       description: "A secure login with roles to manage your site's data from one dashboard. Scoped and priced by the number of pages and any integrations, such as Microsoft." },
     { key: "client-portal", name: "Client portal", oneTime: 600, oneTimeLabel: "From $600", variable: true,

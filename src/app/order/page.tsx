@@ -1,27 +1,28 @@
 import { OrderForm } from "./OrderForm";
 import { getWebCatalog } from "@/lib/getWebCatalog";
+import { toPublicCatalog } from "@/lib/publicCatalog";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Order a Website",
+  title: "Request a Website Quote",
   description:
-    "Pick a website tier and add-ons, see your price, and request a quote. Fixed pricing from $450. Custom builds from $4,000 by quote. Luwah Technologies.",
+    "Tell us about your business and the website you need. Pick a starting option and any features. We reply with a fixed quote within 24 to 48 hours.",
   path: "/order",
 });
 
 export const revalidate = 60;
 
 export default async function OrderPage() {
-  const catalog = await getWebCatalog();
+  const catalog = toPublicCatalog(await getWebCatalog());
   return (
     <div className="pt-28 pb-24">
       <div className="mx-auto max-w-3xl px-6">
         <h1 className="mb-3 text-3xl font-bold md:text-4xl" style={{ fontFamily: "var(--font-display)" }}>
-          Build your order
+          Request a website quote
         </h1>
         <p className="mb-12 text-base" style={{ color: "var(--color-text-secondary)" }}>
-          Choose an option and any add-ons. You will see a running total. Submit to get a quote
-          within 24 to 48 hours. No payment is taken here.
+          Tell us what you need. We will reply with a quote within 24 to 48 hours. No payment is
+          taken here.
         </p>
         <OrderForm catalog={catalog} />
       </div>

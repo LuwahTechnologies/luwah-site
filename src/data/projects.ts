@@ -23,7 +23,7 @@ export const PROJECTS: Project[] = [
     category: "Web Design & Infrastructure",
     title: "Full Digital Presence for a Premium Waxing & Skincare Studio",
     description:
-      "Custom Next.js website, business email, self-hosted link hub, and Cloudflare infrastructure, delivered end-to-end for a beauty brand launching from scratch.",
+      "A beauty brand launched from scratch with a sub-second site and $0/mo business email. Built end-to-end on Next.js, Cloudflare, and a self-hosted link hub.",
     image: "/images/pexels-sejio402-6704970.jpg",
     client: "Kany Kante, Eloquence Wax & Skin",
     location: "Arvada, Colorado",
@@ -66,7 +66,7 @@ export const PROJECTS: Project[] = [
     category: "Operations",
     title: "Gmail to Google Sheets: A Racquet Club's Contact Forms on Autopilot",
     description:
-      "A native Google Apps Script pipeline that monitors Gmail for Wix form submissions, parses contact fields, flags profanity, and analyzes sentiment, twice daily, zero dependencies.",
+      "Contact form submissions reach Google Sheets twice a day with zero manual entry. A native Google Apps Script pipeline parses Wix form emails from Gmail, flags profanity, and scores sentiment with no outside tools.",
     image: "/images/pexels-brett-sayles-4520560.jpg",
     client: "Sean Naegeli, Denver Racquet Club",
     location: "Denver, Colorado",
@@ -107,7 +107,7 @@ export const PROJECTS: Project[] = [
     category: "Sales & Marketing",
     title: "How I Turned Google Maps Into a Statewide Sales Machine",
     description:
-      "An automated pipeline scrapes emails, pulls owner names from public records, and exports ready-to-contact leads, 90% faster.",
+      "Lead sourcing runs 90% faster and fresh leads arrive daily. An automated pipeline scrapes emails, pulls owner names from public records, and exports ready-to-contact lists.",
     image: "/images/geralt-ai-10171006_1920.jpg",
     completed: "2025",
     metrics: [
@@ -143,7 +143,7 @@ export const PROJECTS: Project[] = [
     category: "Staffing & Operations",
     title: "Automated Resume Formatting Saves a Staffing Firm 20+ Hours a Week",
     description:
-      "n8n + Claude AI pipeline: resumes upload, PII is scrubbed, content restructures into branded DOCX templates, in under 60 seconds.",
+      "A staffing firm saves 20+ hours a week, with each resume formatted in under 60 seconds. An n8n and Claude AI pipeline scrubs PII and restructures content into branded DOCX templates.",
     image: "/images/pexels-thirdman-5256521.jpg",
     completed: "2025",
     metrics: [
@@ -179,7 +179,7 @@ export const PROJECTS: Project[] = [
     category: "Communications",
     title: "This iPhone Automation Runs a Chess Club (Without the Organizer)",
     description:
-      "An Apple Shortcut reads the schedule, writes personalized messages, and posts to WhatsApp. Zero cost. 100% hands-free.",
+      "Daily club messages go out with zero manual effort and zero cost. An Apple Shortcut reads the schedule, writes personalized messages, and posts to WhatsApp.",
     image: "/images/pexels-computer-accessories-1841254_1920.jpg",
     completed: "2025",
     metrics: [
@@ -213,7 +213,7 @@ export const PROJECTS: Project[] = [
     category: "Operations",
     title: "I Got Quoted $600 for a Website. I Built One in 3 Days for $0.",
     description:
-      "Deployed a fully branded landing page with legal docs, contact forms, and a resource hub, all self-hosted, zero monthly fees.",
+      "A fully branded business site launched in 3 days with $0 in monthly fees and full ownership. It includes legal docs, contact forms, and a self-hosted resource hub.",
     image: "/images/rupixen-desk-4505087_1920.jpg",
     completed: "2025",
     metrics: [
@@ -248,7 +248,7 @@ export const PROJECTS: Project[] = [
     category: "Cloud & Backup",
     title: "I Canceled iCloud, Google Drive, and Arlo: Here's What Replaced Them",
     description:
-      "Photos, files, and security footage on my own server with full 3-2-1 backups. $40+/month gone.",
+      "Over $40 a month in subscriptions is gone, an 85% cost reduction, with full 3-2-1 backups. Photos, files, and security footage now live on my own server.",
     image: "/images/pexels-brett-sayles-2881227.jpg",
     completed: "2025",
     metrics: [

@@ -30,6 +30,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const SECRET = "smoke-secret";
 const BUILD_ID = "smoke-test";
+const PATH_TOKEN = "smoke-path-token-0000000000000000000";
+const ADMIN_SECRET = "smoke-admin-secret-00000000000000000";
+const MAPS_URL = "https://maps.app.goo.gl/YWThgDPBMUsTQNVD8";
 const BUNDLED = PROJECTS[0]; // what /work/<slug> shows with no Sanity content
 const SANITY_ONLY = "smoke-only-project"; // a slug that exists only in Sanity
 
@@ -84,6 +87,10 @@ function smokeEnv() {
     NEXT_PUBLIC_SENTRY_DSN: "", // never report to the real Sentry project
     NEXT_PUBLIC_BUILD_ID: BUILD_ID,
     REVALIDATION_SECRET: SECRET,
+    // Fake fixtures for the local test server only. Not production values.
+    INVOICE_PATH_TOKEN: PATH_TOKEN,
+    INVOICE_ADMIN_SECRET: ADMIN_SECRET,
+    INVOICE_SESSION_SECRET: "smoke-session-secret-000000000000000",
     SMOKE_SANITY_ORIGIN: `http://127.0.0.1:${mockPort}`,
     NODE_OPTIONS: [
       process.env.NODE_OPTIONS,
@@ -195,7 +202,7 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
     it("renders the homepage", async () => {
       const res = await get("/");
       assert.equal(res.status, 200);
-      assert.match(h1(res.text), /Automation Consulting/);
+      assert.match(h1(res.text), /lead follow-up/i);
       assert.match(res.text, /application\/ld\+json/);
     });
 
@@ -346,6 +353,9 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       // public /reviews page that the sitemap lists.
       assert.match(robots.text, /Disallow: \/review\$/);
       assert.doesNotMatch(robots.text, /Disallow: \/review\s/);
+      assert.doesNotMatch(sitemap.text, /\/pricing</);
+      assert.doesNotMatch(sitemap.text, /\/ib/);
+      assert.doesNotMatch(robots.text, /ib/);
     });
 
     it("exposes the build id", async () => {
@@ -356,6 +366,151 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       assert.match(status.text, new RegExp(`data-testid="status-build"[^>]*>${BUILD_ID}<`));
       assert.match(status.text, /noindex/);
       assert.equal((await (await fetch(`${base}/api/health`)).json()).version, BUILD_ID);
+    });
+
+    describe("public pricing removal, quote form, invoice gate", () => {
+      let n = 0;
+      const ip = () => `10.9.0.${++n}`;
+      const post = (p, body, headers = {}) =>
+        fetch(`${base}${p}`, {
+          method: "POST",
+          redirect: "manual",
+          headers: { "content-type": "application/json", "x-forwarded-for": ip(), ...headers },
+          body: typeof body === "string" ? body : JSON.stringify(body),
+        });
+      const T = PATH_TOKEN;
+      // React flight data holds quoted references such as "$1" and "$L10".
+      // Strip those whole tokens so only real text can match a price pattern.
+      const noFlight = (html) => html.replace(/\\?"\$[0-9A-Za-z]+\\?"/g, "");
+
+      it("shows no dollar amounts on /order, /web-design, /faq, /about", async () => {
+        for (const p of ["/order", "/web-design", "/faq", "/about", "/intake/website"]) {
+          const res = await get(p);
+          assert.equal(res.status, 200, p);
+          assert.doesNotMatch(noFlight(res.text), /\$\s?\d/, p);
+        }
+      });
+
+      it("/services shows only the $150 starting price", async () => {
+        const res = await get("/services");
+        assert.equal(res.status, 200);
+        assert.match(res.text, /Fixed-price projects start at \$150\./);
+        const found = noFlight(res.text).match(/\$\s?\d+/g) ?? [];
+        assert.ok(found.length > 0);
+        for (const m of found) assert.equal(m, "$150");
+      });
+
+      describe("web-order rejects before Turnstile", () => {
+        const valid = { fullName: "Test User", email: "test@example.com", tierKey: "nope" };
+        const expect400 = async (body, re) => {
+          const res = await post("/api/web-order", body);
+          assert.equal(res.status, 400);
+          if (re) assert.match((await res.json()).error, re);
+        };
+        it("unexpected field", () => expect400({ ...valid, foo: 1 }, /^Unexpected field: foo$/));
+        it("array body", () => expect400([], /^Invalid request body$/));
+        it("missing tierKey", () => {
+          const { tierKey, ...rest } = valid;
+          return expect400(rest);
+        });
+        it("unknown tier", () => expect400(valid, /Unknown option/));
+      });
+
+      it("/pricing redirects to /services", async () => {
+        const res = await get("/pricing");
+        assert.ok([301, 308].includes(res.status), String(res.status));
+        assert.match(res.headers.get("location") ?? "", /\/services$/);
+      });
+
+      describe("invoice gate", () => {
+        const login = (secret, ipAddr = ip()) =>
+          fetch(`${base}/ib/${T}/session`, {
+            method: "POST",
+            redirect: "manual",
+            headers: { "content-type": "application/x-www-form-urlencoded", "x-forwarded-for": ipAddr },
+            body: new URLSearchParams({ secret }).toString(),
+          });
+
+        it("wrong path token is 404", async () => {
+          assert.equal((await get("/ib/wrong")).status, 404);
+        });
+
+        it("right token shows the login form, noindex and no-store, no prices", async () => {
+          const res = await get(`/ib/${T}`);
+          assert.equal(res.status, 200);
+          assert.match(res.headers.get("x-robots-tag") ?? "", /noindex/i);
+          assert.match(res.headers.get("cache-control") ?? "", /no-store/i);
+          assert.match(res.text, /<form[^>]*action="\/ib\/[^"]+\/session"[^>]*method="post"/i);
+          assert.match(res.text, /name="secret"/);
+          assert.doesNotMatch(noFlight(res.text), /\$\s?\d/);
+          assert.doesNotMatch(res.text, /Print or save as PDF/);
+        });
+
+        it("wrong secret redirects to ?e=1 without a cookie", async () => {
+          const res = await login("wrong-secret");
+          assert.equal(res.status, 303);
+          assert.match(res.headers.get("location") ?? "", /\?e=1$/);
+          assert.equal(res.headers.getSetCookie().length, 0);
+        });
+
+        it("right secret sets a hardened cookie", async () => {
+          const res = await login(ADMIN_SECRET);
+          assert.equal(res.status, 303);
+          const raw = res.headers.getSetCookie();
+          assert.equal(raw.length, 1);
+          assert.match(raw[0], /HttpOnly/i);
+          assert.match(raw[0], /SameSite=Strict/i);
+          assert.ok(raw[0].includes(`Path=/ib/${T}`));
+        });
+
+        const validCookie = async () => (await login(ADMIN_SECRET)).headers.getSetCookie()[0].split(";")[0];
+
+        // Known product finding (see .pipeline/changes-P10.md): the page calls
+        // getWebCatalog() without failOpen, so it 500s while Sanity is down.
+        it("a valid cookie unlocks the builder", async () => {
+          const ok = await fetch(`${base}/ib/${T}`, { headers: { cookie: await validCookie() } });
+          assert.equal(ok.status, 200);
+          assert.match(await ok.text(), /Print or save as PDF/);
+        });
+
+        it("a tampered cookie gets the login form", async () => {
+          const cookie = await validCookie();
+          const last = cookie.slice(-1);
+          const tampered = cookie.slice(0, -1) + (last === "a" ? "b" : "a");
+          const bad = await fetch(`${base}/ib/${T}`, { headers: { cookie: tampered } });
+          assert.equal(bad.status, 200);
+          const html = await bad.text();
+          assert.match(html, /name="secret"/);
+          assert.doesNotMatch(html, /Print or save as PDF/);
+        });
+
+        it("GET on the session route is 405", async () => {
+          assert.equal((await get(`/ib/${T}/session`)).status, 405);
+        });
+      });
+
+      it("footer links to /faq, the mailbox and the maps listing", async () => {
+        const res = await get("/");
+        assert.match(res.text, /href="\/faq"/);
+        assert.doesNotMatch(res.text, /href="\/#faq"/);
+        assert.match(res.text, /mailto:hello@luwahtechnologies\.com/);
+        assert.ok(res.text.includes(MAPS_URL));
+      });
+
+      it("home schema has sameAs and no aggregate rating", async () => {
+        const res = await get("/");
+        assert.ok(res.text.includes(MAPS_URL));
+        assert.match(res.text, /"sameAs":\[[^\]]*maps\.app\.goo\.gl/);
+        assert.match(res.text, /Luwah Technologies LLC/);
+        assert.doesNotMatch(res.text, /aggregateRating/i);
+      });
+
+      it("old CTA wording is gone", async () => {
+        const home = await get("/");
+        assert.doesNotMatch(home.text, /Get Started/);
+        assert.doesNotMatch(home.text, /Start Your Project/);
+        assert.doesNotMatch((await get("/work")).text, /Start Your Project/);
+      });
     });
 
     it("rejects revalidation without the secret", async () => {

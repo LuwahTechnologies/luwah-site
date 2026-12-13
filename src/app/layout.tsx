@@ -13,6 +13,7 @@ import { HiddenImageAltText } from "@/components/a11y/HiddenImageAltText";
 import { MuteSounds } from "@/components/a11y/MuteSounds";
 import { ReadMode } from "@/components/a11y/ReadMode";
 import { EmbedFocusRing } from "@/components/a11y/EmbedFocusRing";
+import { Analytics } from "@/components/Analytics";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -118,6 +119,7 @@ export default function RootLayout({
         <MuteSounds />
         <ReadMode />
         <EmbedFocusRing />
+        <Analytics />
       </body>
     </html>
   );

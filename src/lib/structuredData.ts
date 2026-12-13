@@ -1,3 +1,4 @@
+import { GOOGLE_LISTING_URL } from "@/data/googleReviews";
 import { SITE_NAME, SITE_URL, absoluteUrl, toIsoDate } from "@/lib/seo";
 
 const BASE = SITE_URL;
@@ -16,8 +17,11 @@ const publisher = {
 export const organizationSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: SITE_NAME,
+  name: "Luwah Technologies LLC",
+  legalName: "Luwah Technologies LLC",
+  alternateName: "Luwah Technologies",
   url: BASE,
+  sameAs: [GOOGLE_LISTING_URL],
   logo: `${BASE}/images/sharing-img-logo.jpg`,
   description:
     "Custom automation, web development, and workflow solutions for small businesses. Based in the Denver metro, serving the entire USA.",
