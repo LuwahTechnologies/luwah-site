@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { writeClient } from "@/lib/sanityWrite";
 import { verifyTurnstile } from "@/lib/verifyTurnstile";
-import { rateLimit, clientKey } from "@/lib/rateLimit";
+import { rateLimit, clientKey, clientIp } from "@/lib/rateLimit";
 import { notifyEmail } from "@/lib/notifyEmail";
 import { reportError } from "@/lib/report";
 import {
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     const submittedAt = new Date().toISOString();
     const ipHash = crypto
       .createHash("sha256")
-      .update(request.headers.get("x-forwarded-for") || "unknown")
+      .update(clientIp(request))
       .digest("hex")
       .slice(0, 16);
 

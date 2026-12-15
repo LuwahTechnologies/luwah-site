@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { writeClient } from "@/lib/sanityWrite";
-import { rateLimit, clientKey } from "@/lib/rateLimit";
+import { rateLimit, clientKey, clientIp } from "@/lib/rateLimit";
 import { reportError } from "@/lib/report";
+import { signPayload } from "@/lib/signPayload";
 
 /**
  * POST /api/partial
@@ -23,10 +24,17 @@ export async function POST(request: Request) {
       );
     }
 
+    // Reject cross-site callers. Browsers always send Sec-Fetch-Site on fetch().
+    const site = request.headers.get("sec-fetch-site");
+    if (site && site !== "same-origin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json().catch(() => ({}));
     const name = typeof body.name === "string" ? body.name.slice(0, 200) : "";
     const email = typeof body.email === "string" ? body.email.slice(0, 200) : "";
-    const step = Number.isInteger(body.step) ? body.step : 1;
+    // Bounded: step is interpolated into a URL path and a Sanity field.
+    const step = Number.isInteger(body.step) && body.step >= 1 && body.step <= 3 ? body.step : 1;
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -48,7 +56,7 @@ export async function POST(request: Request) {
           submittedAt: new Date().toISOString(),
           ipHash: crypto
             .createHash("sha256")
-            .update(request.headers.get("x-forwarded-for") || "unknown")
+            .update(clientIp(request))
             .digest("hex")
             .slice(0, 16),
           source: `intake-step-${step}`,
@@ -60,13 +68,17 @@ export async function POST(request: Request) {
 
     // Preserve the existing n8n partial automation, now called server-side so
     // the webhook URL and payload never leave the server.
-    const base = process.env.NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL;
+    const base = process.env.N8N_PARTIAL_WEBHOOK_URL ?? process.env.NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL; // legacy name, drop after Render env is renamed
     if (base) {
       try {
+        const payload = { name, email, step, timestamp: new Date().toISOString() };
         await fetch(`${base}/intake-step-${step}`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, step, timestamp: new Date().toISOString() }),
+          headers: {
+            "Content-Type": "application/json",
+            "X-Webhook-Signature": signPayload(payload),
+          },
+          body: JSON.stringify(payload),
           signal: AbortSignal.timeout(8000),
         });
       } catch (err) {

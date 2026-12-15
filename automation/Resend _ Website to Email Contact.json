@@ -53,7 +53,7 @@
         "action": "hmac",
         "type": "SHA256",
         "value": "={{ $json.message }}",
-        "secret": "SKVcTgLVfv0UnPQSncUht6n5CaTEiZgA0bDk8rZyUxU="
+        "secret": "={{ $env.WEBHOOK_HMAC_SECRET }}"
       },
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 1,

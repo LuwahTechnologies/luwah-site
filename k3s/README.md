@@ -50,7 +50,7 @@ even on Apple silicon.
 docker build -f k3s/Dockerfile --platform linux/amd64 \
   --build-arg NEXT_PUBLIC_SANITY_PROJECT_ID=<project id> \
   --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site key> \
-  --build-arg NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL=<url> \
+  --build-arg N8N_PARTIAL_WEBHOOK_URL=<url> \
   --build-arg NEXT_PUBLIC_BUILD_ID=$(git rev-parse --short HEAD) \
   -t <registry>/luwah-site:$(git rev-parse --short HEAD) . \
 && docker push <registry>/luwah-site:$(git rev-parse --short HEAD)
