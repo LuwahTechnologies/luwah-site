@@ -9,7 +9,9 @@
 #   docker-compose logs -f n8n
 #
 # Verify:
-#   curl -I https://n8n.luwahdc.com/healthz
+#   /healthz is behind Cloudflare Access (302), so probe a webhook path.
+#   Expect n8n's own 404 JSON on a GET:
+#   curl -s https://n8n.luwahdc.com/webhook/contact
 
 version: '3.8'
 
