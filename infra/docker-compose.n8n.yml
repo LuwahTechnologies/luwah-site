@@ -4,11 +4,12 @@
 # Launch:
 #   export N8N_ENCRYPTION_KEY="<secure_random_string>" && \
 #   export DB_PASSWORD="<secure_db_password>" && \
+#   export WEBHOOK_HMAC_SECRET="<same value as Render>" && \
 #   docker-compose up -d --force-recreate && \
 #   docker-compose logs -f n8n
 #
 # Verify:
-#   curl -I https://api.luwahtechnologies.com/healthz
+#   curl -I https://n8n.luwahdc.com/healthz
 
 version: '3.8'
 
@@ -42,11 +43,16 @@ services:
       - DB_POSTGRESDB_PASSWORD=${DB_PASSWORD:-n8n_secure_password}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
       # Tells n8n what its public URL is so webhook URLs match the Cloudflare Tunnel
-      - WEBHOOK_URL=https://api.luwahtechnologies.com/
+      - WEBHOOK_URL=https://n8n.luwahdc.com/
       - N8N_HOST=0.0.0.0
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
       - GENERIC_TIMEZONE=America/Denver
+      # Workflows verify the site's HMAC via $env.WEBHOOK_HMAC_SECRET. Fails to
+      # start if unset, so a missing secret cannot silently disable verification.
+      - WEBHOOK_HMAC_SECRET=${WEBHOOK_HMAC_SECRET:?WEBHOOK_HMAC_SECRET is required}
+      # n8n blocks $env in expression nodes by default. Required for the line above.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
     volumes:
       - n8n_data:/home/node/.n8n
     depends_on:
