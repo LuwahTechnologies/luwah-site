@@ -339,12 +339,31 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
           await expect400(route, null, /Invalid request body/, "null");
         });
       }
+      it("long free text and real payloads pass validation (stop at Turnstile, not 400)", async () => {
+        const emoji = "\u{1F600}".repeat(2000);
+        const ok = [
+          ["contact", { ...cases.contact, message: "x".repeat(5000) }],
+          ["contact", { ...cases.contact, message: long }],
+          ["review", { ...cases.review, quote: emoji, ratings: { a: 1 } }],
+          ["consultation", { ...cases.consultation, needs: { biggest_challenge: long, help_areas: ["Web"] } }],
+          ["build-intake", { ...cases["build-intake"], addons: ["a"], pages: ["b"], agreed: true }],
+        ];
+        for (const [route, body] of ok) {
+          const res = await post(route, body);
+          // review needs valid ratings, so it may 400 on ratings, never on the quote.
+          if (route === "review") {
+            const j = await res.json();
+            assert.doesNotMatch(j.error ?? "", /Invalid field value/);
+          } else {
+            assert.notEqual(res.status, 400, route);
+          }
+        }
+      });
       it("contact: wrong types and oversize", async () => {
         const v = cases.contact;
         await expect400("contact", { ...v, email: { a: 1 } }, /Invalid field value/);
         await expect400("contact", { ...v, fullName: ["T"] }, /Invalid field value/);
         await expect400("contact", { ...v, companyName: 5 }, /Invalid field value/);
-        await expect400("contact", { ...v, message: long }, /Invalid field value/);
         await expect400("contact", { ...v, email: "a".repeat(250) + "@b.co" }, /Invalid field value/);
         await expect400("contact", { ...v, fullName: "  " }, /Missing required/);
         await expect400("contact", { ...v, email: "nope" }, /Invalid email/);
@@ -352,7 +371,6 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       it("review: wrong types and oversize", async () => {
         const v = cases.review;
         await expect400("review", { ...v, reviewerName: { a: 1 } }, /Invalid field value/);
-        await expect400("review", { ...v, quote: long }, /Invalid field value/);
         await expect400("review", { ...v, company: ["x"] }, /Invalid field value/);
         await expect400("review", { ...v, quote: "  " }, /Missing required/);
         await expect400("review", { ...v, ratings: "five" }, /Please rate every category/);
@@ -372,7 +390,6 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
         await expect400("consultation", { ...v, contact: { ...v.contact, email: { a: 1 } } }, /Invalid field value/);
         await expect400("consultation", { ...v, contact: { ...v.contact, phone: long } }, /Invalid field value/);
         await expect400("consultation", { ...v, needs: { help_areas: "web" } }, /Invalid field value/);
-        await expect400("consultation", { ...v, needs: { biggest_challenge: long } }, /Invalid field value/);
         await expect400("consultation", { ...v, business: { name: " " } }, /Missing required/);
         await expect400("consultation", { ...v, contact: { full_name: "T", email: "nope" } }, /Invalid email/);
       });

@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     const scalars: Array<[unknown, number]> = [
       [contact.full_name, 200], [contact.email, 254], [contact.phone, 50], [contact.preferred_contact, 50],
       [business.name, 200], [business.industry, 200], [tools.pos, 200], [tools.booking, 200], [tools.accounting, 200],
-      [needs.biggest_challenge, 5000], [needs.urgency, 200], [raw.budget_range, 200], [raw.referral_source, 200],
+      [needs.urgency, 200], [raw.budget_range, 200], [raw.referral_source, 200],
       [meta.turnstile_token, 4096],
     ];
     const bad = scalars.some(([v, max]) => v !== undefined && v !== null && (typeof v !== "string" || v.length > max));

@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     // email, so require strings within limits before anything else.
     if (
       typeof raw.fullName !== "string" || typeof raw.email !== "string" || typeof raw.message !== "string" ||
-      raw.fullName.length > 200 || raw.email.length > 254 || raw.message.length > 5000 ||
+      raw.fullName.length > 200 || raw.email.length > 254 ||
       !isOptionalString(raw.companyName, 200) || !isOptionalString(raw.turnstile_token, 4096)
     ) {
       return NextResponse.json(BAD_FIELD, { status: 400 });
@@ -35,7 +35,8 @@ export async function POST(request: Request) {
     const body = {
       fullName: raw.fullName,
       email: raw.email,
-      message: raw.message,
+      // Free text is truncated, not rejected, so a long real message is never lost.
+      message: raw.message.slice(0, 5000),
       companyName: str(raw.companyName, 200),
       turnstile_token: str(raw.turnstile_token, 4096),
     };

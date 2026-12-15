@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     // String(obj) gives "[object Object]", so reject non-strings and overlong input.
     if (
       typeof raw.reviewerName !== "string" || typeof raw.quote !== "string" ||
-      raw.reviewerName.length > 200 || raw.quote.length > 3000 ||
+      raw.reviewerName.length > 200 ||
       !isOptionalString(raw.company, 200) || !isOptionalString(raw.role, 200) ||
       !isOptionalString(raw.turnstile_token, 4096)
     ) {
@@ -39,7 +39,8 @@ export async function POST(request: Request) {
     }
     const body = {
       reviewerName: raw.reviewerName,
-      quote: raw.quote,
+      // Truncated, not rejected, so a long review is stored cut rather than lost.
+      quote: raw.quote.slice(0, 3000),
       company: str(raw.company, 200),
       role: str(raw.role, 200),
       turnstile_token: str(raw.turnstile_token, 4096),
