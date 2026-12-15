@@ -1,5 +1,6 @@
 import "server-only";
 import { reportError } from "@/lib/report";
+import { oneLine } from "@/lib/validate";
 
 function esc(s: string): string {
   return s
@@ -119,7 +120,7 @@ export async function notifyEmail(o: NotifyOptions): Promise<void> {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject: o.subject, html: renderHtml(o), text: textLines.join("\n") }),
+      body: JSON.stringify({ from, to, subject: oneLine(o.subject).slice(0, 200), html: renderHtml(o), text: textLines.join("\n") }),
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) {

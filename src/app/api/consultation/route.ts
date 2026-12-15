@@ -6,6 +6,8 @@ import { signPayload } from "@/lib/signPayload";
 import { rateLimit, clientKey, clientIp } from "@/lib/rateLimit";
 import { notifyEmail } from "@/lib/notifyEmail";
 import { reportError } from "@/lib/report";
+import { readJsonObject, str, strList, BAD_BODY, BAD_FIELD } from "@/lib/validate";
+import { EMAIL_RE } from "@/lib/emailRe";
 
 /**
  * POST /api/consultation
@@ -29,18 +31,46 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const raw = await readJsonObject(request);
+    if (!raw) return NextResponse.json(BAD_BODY, { status: 400 });
+
+    // Nested sections must be plain objects. Anything else is a malformed body.
+    const section = (v: unknown): Record<string, unknown> | null =>
+      v === undefined ? {} : v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+    const contact = section(raw.contact);
+    const business = section(raw.business);
+    const tools = section(business?.current_tools);
+    const needs = section(raw.needs);
+    const meta = section(raw.metadata);
+    if (!contact || !business || !tools || !needs || !meta) {
+      return NextResponse.json(BAD_FIELD, { status: 400 });
+    }
+
+    // Every scalar must be absent or a string within its limit. Arrays of
+    // strings are capped in count and length.
+    const scalars: Array<[unknown, number]> = [
+      [contact.full_name, 200], [contact.email, 254], [contact.phone, 50], [contact.preferred_contact, 50],
+      [business.name, 200], [business.industry, 200], [tools.pos, 200], [tools.booking, 200], [tools.accounting, 200],
+      [needs.urgency, 200], [raw.budget_range, 200], [raw.referral_source, 200],
+      [meta.turnstile_token, 4096],
+    ];
+    const bad = scalars.some(([v, max]) => v !== undefined && v !== null && (typeof v !== "string" || v.length > max));
+    if (bad || (needs.help_areas !== undefined && !Array.isArray(needs.help_areas))) {
+      return NextResponse.json(BAD_FIELD, { status: 400 });
+    }
 
     // --- 1. Server-side validation ---
-    if (!body.contact?.full_name || !body.contact?.email || !body.business?.name) {
+    const fullName = str(contact.full_name, 200);
+    const email = str(contact.email, 254);
+    const companyName = str(business.name, 200);
+    if (!fullName.trim() || !email || !companyName.trim()) {
       return NextResponse.json(
         { error: "Missing required fields: name, email, business name" },
         { status: 400 }
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(body.contact.email)) {
+    if (!EMAIL_RE.test(email)) {
       return NextResponse.json(
         { error: "Invalid email address" },
         { status: 400 }
@@ -48,7 +78,7 @@ export async function POST(request: Request) {
     }
 
     // --- 2. Verify Cloudflare Turnstile (required, not optional) ---
-    if (!(await verifyTurnstile(body.metadata?.turnstile_token))) {
+    if (!(await verifyTurnstile(str(meta.turnstile_token, 4096)))) {
       return NextResponse.json(
         { error: "Bot verification failed" },
         { status: 403 }
@@ -61,20 +91,20 @@ export async function POST(request: Request) {
       form_type: "consultation",
       submission_id: submissionId,
       lead_status: "complete",
-      fullName: body.contact?.full_name || "",
-      email: body.contact?.email || "",
-      phone: body.contact?.phone || "",
-      preferred_contact: body.contact?.preferred_contact || "Email",
-      companyName: body.business?.name || "",
-      industry: body.business?.industry || "",
-      pos: body.business?.current_tools?.pos || "",
-      booking: body.business?.current_tools?.booking || "",
-      accounting: body.business?.current_tools?.accounting || "",
-      message: body.needs?.biggest_challenge || "",
-      help_areas: body.needs?.help_areas || [],
-      urgency: body.needs?.urgency || "",
-      budget_range: body.budget_range || "",
-      referral_source: body.referral_source || "",
+      fullName,
+      email,
+      phone: str(contact.phone, 50),
+      preferred_contact: str(contact.preferred_contact, 50) || "Email",
+      companyName,
+      industry: str(business.industry, 200),
+      pos: str(tools.pos, 200),
+      booking: str(tools.booking, 200),
+      accounting: str(tools.accounting, 200),
+      message: str(needs.biggest_challenge, 5000),
+      help_areas: strList(needs.help_areas, 20, 100),
+      urgency: str(needs.urgency, 200),
+      budget_range: str(raw.budget_range, 200),
+      referral_source: str(raw.referral_source, 200),
       metadata: {
         submitted_at: new Date().toISOString(),
         ip_hash: crypto
