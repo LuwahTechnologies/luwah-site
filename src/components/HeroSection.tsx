@@ -15,8 +15,8 @@ interface HeroContent {
 // Built-in defaults. Used whenever the matching Sanity field is empty, so the
 // hero always renders even before any content is entered in Studio.
 const DEFAULTS = {
-  eyebrow: "Workflow automation for small businesses",
-  headline: "We automate lead follow-up for small businesses, so no lead goes cold.",
+  eyebrow: "Websites and automation for small businesses",
+  headline: "We build the websites and workflows that keep small businesses moving.",
   subhead:
     "We build automations across platforms (from cloud workflows to native scripts) so you can eliminate repetitive tasks, cut costs, and focus on work that matters.",
   primaryCtaLabel: "Book a Free Consultation",
@@ -25,7 +25,7 @@ const DEFAULTS = {
   secondaryCtaHref: "/work",
 };
 
-const HERO_POINTS = ["Lead follow-up", "Reporting", "Customer messages and intake"];
+const HERO_POINTS = ["Websites and booking", "Workflow automation", "Reporting and intake"];
 
 // Drop undefined/empty values so they do not override a non-empty default.
 function stripEmpty(obj?: HeroContent): Partial<HeroContent> {
