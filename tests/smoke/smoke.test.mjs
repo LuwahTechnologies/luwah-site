@@ -311,6 +311,73 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       });
     });
 
+    describe("form routes reject malformed input before Turnstile", () => {
+      let n = 0;
+      // Own forwarded IP per call so the 5 per minute limiter never trips.
+      const post = (route, body, raw) =>
+        fetch(`${base}/api/${route}`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": `10.8.0.${++n}` },
+          body: raw ?? JSON.stringify(body),
+        });
+      const expect400 = async (route, body, re, raw) => {
+        const res = await post(route, body, raw);
+        assert.equal(res.status, 400, `${route} ${raw ?? JSON.stringify(body)}`);
+        assert.match((await res.json()).error, re);
+      };
+      const long = "x".repeat(6000);
+      const cases = {
+        contact: { fullName: "T", email: "t@example.com", message: "hi" },
+        review: { reviewerName: "T", quote: "good", ratings: {} },
+        "build-intake": { businessName: "B", contactName: "T", email: "t@example.com" },
+        consultation: { contact: { full_name: "T", email: "t@example.com" }, business: { name: "B" } },
+      };
+      for (const [route, valid] of Object.entries(cases)) {
+        it(`${route}: non-JSON, array and null bodies`, async () => {
+          await expect400(route, null, /Invalid request body/, "not json");
+          await expect400(route, [], /Invalid request body/);
+          await expect400(route, null, /Invalid request body/, "null");
+        });
+      }
+      it("contact: wrong types and oversize", async () => {
+        const v = cases.contact;
+        await expect400("contact", { ...v, email: { a: 1 } }, /Invalid field value/);
+        await expect400("contact", { ...v, fullName: ["T"] }, /Invalid field value/);
+        await expect400("contact", { ...v, companyName: 5 }, /Invalid field value/);
+        await expect400("contact", { ...v, message: long }, /Invalid field value/);
+        await expect400("contact", { ...v, email: "a".repeat(250) + "@b.co" }, /Invalid field value/);
+        await expect400("contact", { ...v, fullName: "  " }, /Missing required/);
+        await expect400("contact", { ...v, email: "nope" }, /Invalid email/);
+      });
+      it("review: wrong types and oversize", async () => {
+        const v = cases.review;
+        await expect400("review", { ...v, reviewerName: { a: 1 } }, /Invalid field value/);
+        await expect400("review", { ...v, quote: long }, /Invalid field value/);
+        await expect400("review", { ...v, company: ["x"] }, /Invalid field value/);
+        await expect400("review", { ...v, quote: "  " }, /Missing required/);
+        await expect400("review", { ...v, ratings: "five" }, /Please rate every category/);
+      });
+      it("build-intake: wrong types and oversize", async () => {
+        const v = cases["build-intake"];
+        await expect400("build-intake", { ...v, email: ["t@example.com"] }, /Invalid field value/);
+        await expect400("build-intake", { ...v, businessName: 7 }, /Invalid field value/);
+        await expect400("build-intake", { ...v, email: "a".repeat(260) + "@b.co" }, /Invalid field value/);
+        await expect400("build-intake", { ...v, contactName: " " }, /Missing required/);
+        await expect400("build-intake", { ...v, email: "nope" }, /Invalid email/);
+      });
+      it("consultation: wrong types and oversize", async () => {
+        const v = cases.consultation;
+        await expect400("consultation", { ...v, contact: "x" }, /Invalid field value/);
+        await expect400("consultation", { ...v, business: [] }, /Invalid field value/);
+        await expect400("consultation", { ...v, contact: { ...v.contact, email: { a: 1 } } }, /Invalid field value/);
+        await expect400("consultation", { ...v, contact: { ...v.contact, phone: long } }, /Invalid field value/);
+        await expect400("consultation", { ...v, needs: { help_areas: "web" } }, /Invalid field value/);
+        await expect400("consultation", { ...v, needs: { biggest_challenge: long } }, /Invalid field value/);
+        await expect400("consultation", { ...v, business: { name: " " } }, /Missing required/);
+        await expect400("consultation", { ...v, contact: { full_name: "T", email: "nope" } }, /Invalid email/);
+      });
+    });
+
     it("automation form has no file input and no hosting prices", async () => {
       const res = await get("/intake/automation");
       assert.doesNotMatch(res.text, /type="file"/i);

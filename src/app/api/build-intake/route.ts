@@ -6,6 +6,8 @@ import { signPayload } from "@/lib/signPayload";
 import { rateLimit, clientKey, clientIp } from "@/lib/rateLimit";
 import { notifyEmail } from "@/lib/notifyEmail";
 import { reportError } from "@/lib/report";
+import { readJsonObject, BAD_BODY, BAD_FIELD } from "@/lib/validate";
+import { EMAIL_RE } from "@/lib/emailRe";
 
 // Whitelist of accepted string fields, mapped straight onto the buildIntake doc.
 const STRING_FIELDS = [
@@ -26,7 +28,7 @@ function cleanString(v: unknown): string {
   return typeof v === "string" ? v.slice(0, 5000) : "";
 }
 function cleanArray(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 200)) : [];
+  return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 50).map((x) => x.slice(0, 200)) : [];
 }
 
 /**
@@ -45,16 +47,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return NextResponse.json(BAD_BODY, { status: 400 });
 
-    if (!body.businessName || !body.contactName || !body.email) {
+    // Required fields must be strings. Other string fields are type-checked and
+    // truncated by cleanString below. Email gets a hard length cap.
+    if (
+      typeof body.businessName !== "string" || typeof body.contactName !== "string" ||
+      typeof body.email !== "string" || body.email.length > 254
+    ) {
+      return NextResponse.json(BAD_FIELD, { status: 400 });
+    }
+
+    if (!body.businessName.trim() || !body.contactName.trim() || !body.email) {
       return NextResponse.json(
         { error: "Missing required fields: business name, contact name, email" },
         { status: 400 }
       );
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(body.email)) {
+    if (!EMAIL_RE.test(body.email)) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
 

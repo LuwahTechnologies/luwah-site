@@ -6,6 +6,8 @@ import { signPayload } from "@/lib/signPayload";
 import { notifyEmail } from "@/lib/notifyEmail";
 import { rateLimit, clientKey, clientIp } from "@/lib/rateLimit";
 import { reportError } from "@/lib/report";
+import { readJsonObject, isOptionalString, str, BAD_BODY, BAD_FIELD } from "@/lib/validate";
+import { EMAIL_RE } from "@/lib/emailRe";
 
 export async function POST(request: Request) {
   try {
@@ -18,18 +20,35 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const raw = await readJsonObject(request);
+    if (!raw) return NextResponse.json(BAD_BODY, { status: 400 });
+
+    // Objects and arrays would pass truthiness checks and reach Sanity and the
+    // email, so require strings within limits before anything else.
+    if (
+      typeof raw.fullName !== "string" || typeof raw.email !== "string" || typeof raw.message !== "string" ||
+      raw.fullName.length > 200 || raw.email.length > 254 || raw.message.length > 5000 ||
+      !isOptionalString(raw.companyName, 200) || !isOptionalString(raw.turnstile_token, 4096)
+    ) {
+      return NextResponse.json(BAD_FIELD, { status: 400 });
+    }
+    const body = {
+      fullName: raw.fullName,
+      email: raw.email,
+      message: raw.message,
+      companyName: str(raw.companyName, 200),
+      turnstile_token: str(raw.turnstile_token, 4096),
+    };
 
     // Validate required fields
-    if (!body.fullName || !body.email || !body.message) {
+    if (!body.fullName.trim() || !body.email || !body.message.trim()) {
       return NextResponse.json(
         { error: "Missing required fields: name, email, message" },
         { status: 400 }
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(body.email)) {
+    if (!EMAIL_RE.test(body.email)) {
       return NextResponse.json(
         { error: "Invalid email address" },
         { status: 400 }

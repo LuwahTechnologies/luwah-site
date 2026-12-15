@@ -7,6 +7,7 @@ import { rateLimit, clientKey, clientIp } from "@/lib/rateLimit";
 import { notifyEmail } from "@/lib/notifyEmail";
 import { RATING_CATEGORIES, computeOverall, type Ratings } from "@/lib/reviews";
 import { reportError } from "@/lib/report";
+import { readJsonObject, isOptionalString, str, BAD_BODY, BAD_FIELD } from "@/lib/validate";
 
 /**
  * POST /api/review
@@ -24,9 +25,28 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const raw = await readJsonObject(request);
+    if (!raw) return NextResponse.json(BAD_BODY, { status: 400 });
 
-    if (!body.reviewerName || !body.quote) {
+    // String(obj) gives "[object Object]", so reject non-strings and overlong input.
+    if (
+      typeof raw.reviewerName !== "string" || typeof raw.quote !== "string" ||
+      raw.reviewerName.length > 200 || raw.quote.length > 3000 ||
+      !isOptionalString(raw.company, 200) || !isOptionalString(raw.role, 200) ||
+      !isOptionalString(raw.turnstile_token, 4096)
+    ) {
+      return NextResponse.json(BAD_FIELD, { status: 400 });
+    }
+    const body = {
+      reviewerName: raw.reviewerName,
+      quote: raw.quote,
+      company: str(raw.company, 200),
+      role: str(raw.role, 200),
+      turnstile_token: str(raw.turnstile_token, 4096),
+      ratings: raw.ratings !== null && typeof raw.ratings === "object" ? (raw.ratings as Record<string, unknown>) : {},
+    };
+
+    if (!body.reviewerName.trim() || !body.quote.trim()) {
       return NextResponse.json(
         { error: "Missing required fields: name and review" },
         { status: 400 }
@@ -36,8 +56,8 @@ export async function POST(request: Request) {
     // Every category must be an integer 1 to 5.
     const ratings = {} as Ratings;
     for (const c of RATING_CATEGORIES) {
-      const v = body.ratings?.[c.key];
-      if (!Number.isInteger(v) || v < 1 || v > 5) {
+      const v = body.ratings[c.key];
+      if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 5) {
         return NextResponse.json(
           { error: `Please rate every category (1 to 5): ${c.label}` },
           { status: 400 }
@@ -65,10 +85,10 @@ export async function POST(request: Request) {
           _type: "review",
           approved: false, // never live until vetted
           featured: false,
-          reviewerName: String(body.reviewerName).slice(0, 200),
-          company: body.company ? String(body.company).slice(0, 200) : "",
-          role: body.role ? String(body.role).slice(0, 200) : "",
-          quote: String(body.quote).slice(0, 3000),
+          reviewerName: body.reviewerName,
+          company: body.company,
+          role: body.role,
+          quote: body.quote,
           ratings,
           overall,
           date,
@@ -81,18 +101,18 @@ export async function POST(request: Request) {
     }
 
     if (stored) {
-      const name = String(body.reviewerName).slice(0, 200);
+      const name = body.reviewerName;
       await notifyEmail({
         subject: `New Luwah Technologies Review from ${name}`,
         heading: `${name} left a ${overall}/5 review`,
         badge: "Action Needed",
         rows: [
           { label: "Reviewer", value: name },
-          { label: "Company", value: body.company ? String(body.company).slice(0, 200) : "" },
-          { label: "Role", value: body.role ? String(body.role).slice(0, 200) : "" },
+          { label: "Company", value: body.company },
+          { label: "Role", value: body.role },
           { label: "Rating", value: `${overall} / 5` },
         ],
-        quote: String(body.quote).slice(0, 1000),
+        quote: body.quote.slice(0, 1000),
         note: "Pending approval. Approve it in Studio under Reviews to show it on the site.",
         ctaUrl: "https://luwahtechnologies.com/studio/structure/reviews;pendingApproval",
         ctaLabel: "Approve in Studio",
@@ -104,8 +124,8 @@ export async function POST(request: Request) {
       const payload = {
         form_type: "review",
         reviewerName: body.reviewerName,
-        company: body.company || "",
-        role: body.role || "",
+        company: body.company,
+        role: body.role,
         quote: body.quote,
         ratings,
         overall,
