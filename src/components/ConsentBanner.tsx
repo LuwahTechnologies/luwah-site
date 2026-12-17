@@ -7,7 +7,17 @@ export const CONSENT_EVENT = "luwah-consent-change";
 
 export type Consent = "granted" | "denied";
 
+// Global Privacy Control is an opt-out signal. It overrides any stored choice.
+export function gpcEnabled(): boolean {
+  return (
+    typeof navigator !== "undefined" &&
+    (navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl === true
+  );
+}
+
 export function readConsent(): Consent | null {
+  if (gpcEnabled()) return "denied";
   try {
     const v = window.localStorage.getItem(CONSENT_KEY);
     return v === "granted" || v === "denied" ? v : null;
