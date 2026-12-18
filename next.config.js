@@ -1,6 +1,24 @@
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
 /** @type {import('next').NextConfig} */
+// Report-only so a missed host logs a console warning instead of breaking a
+// page. Enforce after a week of clean browser consoles. 'unsafe-inline' stays
+// because Next inlines its bootstrap scripts and GA4 uses an inline snippet.
+// Sanity Studio at /studio is excluded below. It needs eval and its own hosts.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://cdn.sanity.io https://*.google-analytics.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com https://www.googleadservices.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com https://*.ingest.us.sentry.io",
+  "frame-src https://challenges.cloudflare.com https://*.doubleclick.net https://www.googletagmanager.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig = {
   // k3s/Dockerfile sets NEXT_OUTPUT=standalone to get a self-contained server
   // for the container. Render leaves it unset and keeps using `next start`,
@@ -38,10 +56,16 @@ const nextConfig = {
           { key: "X-Build-Id", value: process.env.NEXT_PUBLIC_BUILD_ID || "unknown" },
         ],
       },
-      // Internal invoice builder. Keep it out of indexes and caches.
+      {
+        source: "/((?!studio).*)",
+        headers: [{ key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY }],
+      },
+      // Internal invoice builder. Keep it out of indexes and caches. The token
+      // is in the path, so no referrer may carry it to another site.
       {
         source: "/ib/:path*",
         headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
           { key: "Cache-Control", value: "private, no-store" },
         ],
