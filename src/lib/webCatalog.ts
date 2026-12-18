@@ -172,7 +172,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
     { key: "self-serve", name: "Self-Serve", priceLabel: "Free", includes: "Full documentation, best-effort email support, community forum." },
     { key: "light", name: "Website Care Light", priceLabel: "$110/mo", includes: "Uptime and error monitoring, security updates, email support (48-hr response), 2 hrs/mo of changes." },
     { key: "standard", name: "Website Care Standard", priceLabel: "$200/mo", includes: "Everything in Light, plus priority email (24-hr response), 4 hrs/mo of changes." },
-    { key: "premium", name: "Website Care Premium", priceLabel: "$300/mo", includes: "Everything in Standard, plus same-day response, 6 hrs/mo of changes, and a quarterly accessibility scan with a short report. Fixes use your included hours. Extra hours are billed at the hourly rate." },
+    { key: "premium", name: "Website Care Premium", priceLabel: "$300/mo", includes: "Everything in Standard, plus same-day response, 6 hrs/mo of changes, and a quarterly accessibility scan with a short report. Fixes use your included hours. Extra hours are quoted before the work starts." },
     { key: "payg", name: "Pay as you go", priceLabel: "$110/hr", includes: "No subscription. Help on specific issues, 1 hour minimum." },
   ],
   legal:
