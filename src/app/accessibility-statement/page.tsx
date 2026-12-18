@@ -42,8 +42,8 @@ export default function AccessibilityStatementPage() {
                 We build and test this site against the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. These
                 guidelines explain how to make web content usable for people with blindness, low vision, motor
                 impairments, cognitive disabilities, and more. We check conformance with automated scanning against the
-                WCAG 2.2 AA rule set, plus manual keyboard-only navigation passes and checks with a screen reader. This
-                is a self-assessment. It is not a third-party audit or certification.
+                WCAG 2.2 AA rule set, plus manual keyboard-only navigation passes. A full session with a screen reader is
+                planned and not yet done. This is a self-assessment. It is not a third-party audit or certification.
               </p>
             </section>
 
@@ -134,15 +134,14 @@ export default function AccessibilityStatementPage() {
                 <li>Pop-up dialogs keep keyboard focus inside them while open and return focus when closed. The Accessibility Center itself is a non-modal panel, so you can move between it and the page freely.</li>
               </ul>
               <p className="mt-3">
-                We test with modern versions of Chrome, Firefox, Safari, and Edge. The site uses standard HTML and ARIA,
-                which JAWS, NVDA, VoiceOver, and TalkBack understand.
+                The site uses standard HTML and ARIA, which JAWS, NVDA, VoiceOver, and TalkBack understand.
               </p>
             </section>
 
             <section>
               <h2 className={H2} style={H2_STYLE}>Known limitations</h2>
               <p>
-                Some content on this site comes from third parties. Embedded scheduling, video, and bot-protection
+                Some content on this site comes from third parties. Embedded bot-protection
                 frames follow their providers&apos; accessibility support, which we do not control. Automated
                 accessibility scanners may report issues inside those embedded frames. Those elements belong to the
                 provider&apos;s code and cannot be corrected from this site. Mute sounds cannot silence embedded

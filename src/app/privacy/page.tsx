@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mb-10 text-sm" style={{ color: "var(--color-text-muted)" }}>
-            Last updated: September 2026
+            Last updated: December 2026
           </p>
 
           <div
@@ -34,18 +34,19 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="mb-3 text-lg font-semibold" style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-display)" }}>How We Use Your Information</h2>
-              <p>We use your information to: prepare for and schedule your consultation, communicate with you about our services, improve our website and services, and send you relevant follow-up communications. We do not sell, rent, or share your personal information with third parties.</p>
+              <p>We use your information to: prepare for and schedule your consultation, communicate with you about our services, improve our website and services, and send you relevant follow-up communications. We do not sell or rent your personal information. We share it only with the service providers listed below, to run this site.</p>
             </section>
 
             <section>
               <h2 className="mb-3 text-lg font-semibold" style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-display)" }}>Data Storage & Security</h2>
-              <p>Your data is stored in a secure MySQL database and mirrored to Microsoft Excel via OneDrive for operational redundancy. All data is transmitted over encrypted connections (HTTPS/TLS). Our infrastructure uses Cloudflare for DNS, CDN, and DDoS protection. Transactional emails are processed through Resend, which processes but does not retain message content.</p>
+              <p>Form submissions are stored in Sanity, our content and data service, and also copied to a MySQL database on our own self-hosted automation system and to a Microsoft Excel workbook on OneDrive for operational redundancy. The site is hosted on Render, which receives each request to the site, including form submissions, in order to serve it. All data is transmitted over encrypted connections (HTTPS/TLS). Our infrastructure uses Cloudflare for DNS, CDN, and DDoS protection. Transactional emails are processed through Resend, which processes but does not retain message content.</p>
               <p className="mt-3"><strong style={{ color: "var(--color-text-primary)" }}>Self-Hosted Infrastructure:</strong> To ensure the highest level of security and data sovereignty, Luwah Technologies processes operational data and webhook submissions on our private, self-hosted infrastructure (Proxmox) located in Aurora, Colorado, secured via Cloudflare zero-trust tunnels.</p>
             </section>
 
             <section>
               <h2 className="mb-3 text-lg font-semibold" style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-display)" }}>Third-Party Processing</h2>
-              <p><strong style={{ color: "var(--color-text-primary)" }}>Data Enrichment:</strong> When you submit a business email, we may use secure third-party APIs (such as Clearbit or Hunter.io) to append publicly available professional context to your inquiry so we can better prepare for your consultation.</p>
+              <p><strong style={{ color: "var(--color-text-primary)" }}>Data Storage:</strong> Sanity stores the details you submit in our forms, such as your name, email, phone number, and message.</p>
+              <p className="mt-3"><strong style={{ color: "var(--color-text-primary)" }}>Error Monitoring:</strong> We use Sentry to detect site errors. When an error occurs, Sentry receives the error details, the page address, your browser and device type, and your IP address. Sentry also records the timing, page address, and browser type of page requests. It runs on every page load, does not set advertising cookies, and does not record sessions.</p>
               <p className="mt-3"><strong style={{ color: "var(--color-text-primary)" }}>Email Delivery:</strong> Transactional emails are sent via Resend. Resend processes the email content for delivery but does not store or analyze message content beyond what is necessary for delivery.</p>
             </section>
 
@@ -60,8 +61,8 @@ export default function PrivacyPage() {
 
             <section id="cookies">
               <h2 className="mb-3 text-lg font-semibold" style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-display)" }}>Cookies & Tracking</h2>
-              <p>We use Plausible Analytics, a privacy-friendly analytics tool that does not use cookies and does not collect personal data. Cloudflare Turnstile is used for bot prevention and is cookieless. We do not use retargeting pixels or advertising scripts.</p>
-              <p className="mt-3">If enabled, we also use Google Analytics 4 to count visits and form submissions. It loads only after you click Accept on the consent banner, and it sets cookies. We turn on IP anonymization and turn off advertising features and ad personalization. Form events record only the form name and never what you type. Declining leaves the script unloaded. Your choice is saved in your browser and you can clear it by clearing site data. We never run it on internal admin pages.</p>
+              <p>Cloudflare Turnstile is used for bot prevention and is cookieless. We do not use retargeting pixels or advertising scripts.</p>
+              <p className="mt-3">If enabled, we also use Google Analytics 4 to count visits and form submissions. It loads only after you click Accept on the consent banner, and it sets cookies. We turn on IP anonymization and turn off advertising features and ad personalization. Form events record only the form name and never what you type. Declining leaves the script unloaded. If your browser sends a Global Privacy Control signal, we treat it as Decline, show no banner, and never load the script. Your choice is saved in your browser and you can clear it by clearing site data. We never run it on internal admin pages.</p>
             </section>
 
             <section id="accessibility">
