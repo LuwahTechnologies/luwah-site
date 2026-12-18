@@ -366,10 +366,7 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       assert.match(sitemap.text, /\/intake\/automation</);
       const robots = await get("/robots.txt");
       assert.equal(robots.status, 200);
-      // "Disallow: /review" alone is a prefix rule and would also block the
-      // public /reviews page that the sitemap lists.
-      assert.match(robots.text, /Disallow: \/review\$/);
-      assert.doesNotMatch(robots.text, /Disallow: \/review\s/);
+      assert.doesNotMatch(sitemap.text, /\/reviews</);
       assert.doesNotMatch(sitemap.text, /\/pricing</);
       assert.doesNotMatch(sitemap.text, /\/ib/);
       assert.doesNotMatch(robots.text, /ib/);
@@ -438,6 +435,15 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
         const res = await get("/pricing");
         assert.ok([301, 308].includes(res.status), String(res.status));
         assert.match(res.headers.get("location") ?? "", /\/services$/);
+      });
+
+      it("retired review pages redirect to the Google listing", async () => {
+        for (const path of ["/review", "/reviews"]) {
+          const res = await get(path);
+          assert.ok([302, 307].includes(res.status), `${path} ${res.status}`);
+          assert.match(res.headers.get("location") ?? "", /^https:\/\/maps\.app\.goo\.gl\//);
+        }
+        assert.equal((await get("/api/review")).status, 404);
       });
 
       describe("invoice gate", () => {

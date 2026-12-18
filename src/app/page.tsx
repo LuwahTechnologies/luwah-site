@@ -3,10 +3,8 @@ import Link from "next/link";
 import { HeroSection } from "@/components/HeroSection";
 import { ServicesSection } from "@/components/ServicesSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ImageDivider } from "@/components/ImageDivider";
 import { getSiteSettings } from "@/lib/sanity";
-import { getApprovedReviews } from "@/lib/reviews";
 import { JsonLd } from "@/components/JsonLd";
 import { webSiteSchema } from "@/lib/structuredData";
 import { absoluteUrl } from "@/lib/seo";
@@ -40,14 +38,7 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [settings, reviews] = await Promise.all([getSiteSettings(), getApprovedReviews(5)]);
-
-  // The top 5 approved reviews drive the "What our clients say" marquee.
-  const testimonials = reviews.map((r) => ({
-    quote: r.quote,
-    name: r.reviewerName,
-    title: [r.role, r.company].filter(Boolean).join(", "),
-  }));
+  const settings = await getSiteSettings();
   return (
     <>
       <JsonLd data={webSiteSchema} />
@@ -70,7 +61,6 @@ export default async function HomePage() {
         alt="Server infrastructure"
       />
       <PortfolioSection />
-      <TestimonialsSection testimonials={testimonials} />
 
       {/* Closing CTA pointing to the dedicated pages */}
       <section className="py-24 text-center">
