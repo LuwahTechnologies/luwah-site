@@ -164,7 +164,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
     { key: "review-moderation", name: "Review moderation workflow", oneTime: 300, oneTimeLabel: "From $300", variable: true,
       description: "Review requests, approval, and publishing so only the reviews you approve go live. Priced by how many sources you use." },
     { key: "accessibility", name: "Accessibility", oneTime: 300, oneTimeLabel: "From $300", variable: true,
-      description: "An accessibility check of up to 10 pages against WCAG 2.2 AA, with fixes for the issues found. Sites over 10 pages are quoted at the hourly rate." },
+      description: "An accessibility check of up to 10 pages against WCAG 2.2 AA, with fixes for the issues found. Sites over 10 pages are quoted after review." },
     { key: "site-migration", name: "Site migration from another platform", oneTime: 2500, oneTimeLabel: "From $2,500", variable: true,
       description: "Move your site off a platform that locks you in, so you own your website, email, and data again. Priced after I review the current site." },
   ],
@@ -172,7 +172,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
     { key: "self-serve", name: "Self-Serve", priceLabel: "Free", includes: "Full documentation, best-effort email support, community forum." },
     { key: "light", name: "Website Care Light", priceLabel: "$110/mo", includes: "Uptime and error monitoring, security updates, email support (48-hr response), 2 hrs/mo of changes." },
     { key: "standard", name: "Website Care Standard", priceLabel: "$200/mo", includes: "Everything in Light, plus priority email (24-hr response), 4 hrs/mo of changes." },
-    { key: "premium", name: "Website Care Premium", priceLabel: "$300/mo", includes: "Everything in Standard, plus same-day response, 6 hrs/mo of changes, and a quarterly accessibility scan with a short report. Fixes use your included hours. Extra hours are billed at the hourly rate." },
+    { key: "premium", name: "Website Care Premium", priceLabel: "$300/mo", includes: "Everything in Standard, plus same-day response, 6 hrs/mo of changes, and a quarterly accessibility scan with a short report. Fixes use your included hours. Extra hours are quoted before the work starts." },
     { key: "payg", name: "Pay as you go", priceLabel: "$110/hr", includes: "No subscription. Help on specific issues, 1 hour minimum." },
   ],
   legal:

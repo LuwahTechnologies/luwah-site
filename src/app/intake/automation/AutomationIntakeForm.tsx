@@ -186,7 +186,7 @@ export function AutomationIntakeForm() {
             <div className="card p-4 text-sm" style={{ color: "var(--color-text-secondary)" }}>
               <p className="font-medium" style={{ color: "var(--color-text-primary)" }}>Before you submit</p>
               <ul className="list-disc pl-5 space-y-1">
-                <li>Discovery is a paid, fixed-price step. It comes before any build.</li>
+                <li>Your first 30-minute call is free. Discovery is a paid, fixed-price step that comes after it and before any build.</li>
                 <li>We cannot set the final scope until we have reviewed the systems you use.</li>
                 <li>Your budget range helps us plan. It does not set the price.</li>
               </ul>
