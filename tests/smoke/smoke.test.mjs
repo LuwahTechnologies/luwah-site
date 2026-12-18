@@ -206,6 +206,23 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       assert.match(res.text, /application\/ld\+json/);
     });
 
+    it("sends a report-only CSP, and none on /studio", async () => {
+      const home = await get("/");
+      const csp = home.headers.get("content-security-policy-report-only") ?? "";
+      assert.match(csp, /default-src 'self'/);
+      assert.match(csp, /challenges\.cloudflare\.com/);
+      assert.match(csp, /googletagmanager\.com/);
+      assert.equal(home.headers.get("content-security-policy"), null);
+      const studio = await get("/studio");
+      assert.equal(studio.headers.get("content-security-policy-report-only"), null);
+    });
+
+    it("never sends a referrer from /ib", async () => {
+      const res = await get("/ib/wrong");
+      assert.equal(res.headers.get("referrer-policy"), "no-referrer");
+      assert.equal((await get("/")).headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    });
+
     it("renders the contact page", async () => {
       const res = await get("/contact");
       assert.equal(res.status, 200);
