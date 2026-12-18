@@ -17,7 +17,7 @@ this flow deliberately has no "Notify Daniel" node.
 2. It reuses your existing credentials by id: MySQL, Resend. Confirm they map.
 3. The webhook path is `web-submissions`. Set `N8N_WEB_WEBHOOK_URL` in Render to
    the production URL n8n gives you, e.g.
-   `https://api.luwahtechnologies.com/webhook/web-submissions`.
+   `https://n8n.luwahdc.com/webhook/web-submissions`.
 4. Create the three tables below.
 5. Review each node in the n8n UI, then activate the workflow.
 

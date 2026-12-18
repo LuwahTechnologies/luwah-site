@@ -53,10 +53,22 @@ export function rateLimit(
 }
 
 /**
- * Derives a client key from the forwarded IP. Falls back to a constant so a
- * missing header still shares one bucket rather than bypassing the limit.
+ * Best-effort client IP. Cloudflare overwrites cf-connecting-ip, so it is the
+ * trusted source behind the proxy. Otherwise take the LAST x-forwarded-for hop,
+ * which the nearest proxy appended. The first hop is client-controlled and
+ * must never key a limiter. Residual risk: if Render does not pass
+ * cf-connecting-ip through, the last XFF hop can be a shared Cloudflare edge IP
+ * and visitors share a bucket. Probe after deploy (see PR 75).
  */
+export function clientIp(request: Request): string {
+  const cf = request.headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const xff = request.headers.get("x-forwarded-for");
+  const last = xff?.split(",").at(-1)?.trim();
+  return last || "unknown";
+}
+
+/** Rate-limit key scoped to a route. Unknown IPs share one bucket. */
 export function clientKey(request: Request, scope: string): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  return `${scope}:${ip}`;
+  return `${scope}:${clientIp(request)}`;
 }

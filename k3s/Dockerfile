@@ -39,7 +39,6 @@ COPY . .
 ARG NEXT_PUBLIC_SANITY_PROJECT_ID
 ARG NEXT_PUBLIC_SANITY_DATASET=production
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
-ARG NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL
 # Unset keeps the production Sentry DSN. Pass an empty value to turn it off,
 # or another project's DSN for a staging copy.
 ARG NEXT_PUBLIC_SENTRY_DSN

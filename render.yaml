@@ -13,7 +13,7 @@ services:
         sync: false
       - key: N8N_WEBHOOK_URL
         sync: false
-      - key: NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL
+      - key: N8N_PARTIAL_WEBHOOK_URL
         sync: false
       - key: CLOUDFLARE_TURNSTILE_SECRET
         sync: false
