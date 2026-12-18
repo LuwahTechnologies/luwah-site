@@ -261,7 +261,7 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
                   </label>
                   <textarea
                     id="cs-message"
-                    maxLength={2000}
+                    maxLength={5000}
                     placeholder="Tell us about your business and what you'd like to automate."
                     required
                     rows={4}

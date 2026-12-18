@@ -353,10 +353,10 @@ export function ConsultationForm() {
                   <div className="flex flex-col gap-5">
                     <div>
                       <label htmlFor="c-challenge" className="mb-1.5 block" style={labelStyle}>What&apos;s your biggest challenge? *</label>
-                      <p className="mb-2 text-xs" style={{ color: "var(--color-text-muted)" }}>
+                      <p id="c-challenge-hint" className="mb-2 text-xs" style={{ color: "var(--color-text-muted)" }}>
                         Describe what&apos;s taking up too much time or what process frustrates you most. (Min 20 characters)
                       </p>
-                      <textarea id="c-challenge" required maxLength={2000} value={form.biggestChallenge} onChange={(e) => update({ biggestChallenge: e.target.value })} rows={4} className="w-full resize-y rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
+                      <textarea id="c-challenge" aria-describedby="c-challenge-hint" required maxLength={5000} value={form.biggestChallenge} onChange={(e) => update({ biggestChallenge: e.target.value })} rows={4} className="w-full resize-y rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                     <div>
                       <div id="g-help" className="mb-2 block" style={labelStyle}>What would help most?</div>

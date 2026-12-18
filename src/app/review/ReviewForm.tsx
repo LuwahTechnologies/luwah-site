@@ -109,7 +109,7 @@ export function ReviewForm() {
           <input aria-label="Company" autoComplete="organization" maxLength={160} placeholder="Company" value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
             className="rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
-          <input aria-label="Role or title" autoComplete="organization-title" maxLength={120} placeholder="Role / title" value={form.role}
+          <input aria-label="Role / title" autoComplete="organization-title" maxLength={120} placeholder="Role / title" value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
             className="rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
         </div>
@@ -133,7 +133,7 @@ export function ReviewForm() {
         </span>
       </div>
 
-      <textarea aria-label="Your review" required maxLength={2000} placeholder="Tell us about your experience working with us *" rows={5} value={form.quote}
+      <textarea aria-label="Tell us about your experience working with us" required maxLength={3000} placeholder="Tell us about your experience working with us *" rows={5} value={form.quote}
         onChange={(e) => setForm({ ...form, quote: e.target.value })}
         className="mb-6 w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
 
