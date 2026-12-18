@@ -4,7 +4,11 @@ services:
     runtime: node
     plan: free
     autoDeployTrigger: checksPass
-    buildCommand: npm ci --include=dev && npm run build
+    # The build log of 652b65d showed a 400 MB heap ceiling. Builds run on Render
+    # build machines, not the 512 MB instance, so a NODE_OPTIONS dashboard env var
+    # is the likely source. Setting it here overrides it for the build only. The
+    # print shows the value and heap limit in the next build log.
+    buildCommand: node -p '"NODE_OPTIONS=" + process.env.NODE_OPTIONS + " heapMB=" + Math.round(require("v8").getHeapStatistics().heap_size_limit/2**20)' && npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=3072 npm run build
     startCommand: node --max-old-space-size=400 node_modules/.bin/next start
     envVars:
       - key: NODE_ENV
