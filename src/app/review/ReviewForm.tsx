@@ -12,10 +12,10 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "var(--font-body)",
 };
 
-function StarRow({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+function StarRow({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const [hover, setHover] = useState(0);
   return (
-    <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
+    <div role="group" aria-label={label} className="flex gap-1" onMouseLeave={() => setHover(0)}>
       {[1, 2, 3, 4, 5].map((n) => {
         const active = (hover || value) >= n;
         return (
@@ -25,6 +25,7 @@ function StarRow({ value, onChange }: { value: number; onChange: (v: number) => 
             onMouseEnter={() => setHover(n)}
             onClick={() => onChange(n)}
             aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            aria-pressed={value === n}
             style={{ background: "none", border: "none", cursor: "pointer", padding: 2 }}
           >
             <Star
@@ -101,16 +102,16 @@ export function ReviewForm() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="mb-8 flex flex-col gap-4">
-        <input placeholder="Your name *" value={form.reviewerName}
+        <input aria-label="Your name" required autoComplete="name" maxLength={120} placeholder="Your name *" value={form.reviewerName}
           onChange={(e) => setForm({ ...form, reviewerName: e.target.value })}
-          className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+          className="rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <input placeholder="Company" value={form.company}
+          <input aria-label="Company" autoComplete="organization" maxLength={160} placeholder="Company" value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
-            className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
-          <input placeholder="Role / title" value={form.role}
+            className="rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
+          <input aria-label="Role or title" autoComplete="organization-title" maxLength={120} placeholder="Role / title" value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
-            className="rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+            className="rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
         </div>
       </div>
 
@@ -119,7 +120,7 @@ export function ReviewForm() {
         {RATING_CATEGORIES.map((c) => (
           <div key={c.key} className="flex items-center justify-between gap-4">
             <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{c.label}</span>
-            <StarRow value={ratings[c.key]} onChange={(v) => setRating(c.key, v)} />
+            <StarRow label={c.label} value={ratings[c.key]} onChange={(v) => setRating(c.key, v)} />
           </div>
         ))}
       </div>
@@ -132,9 +133,9 @@ export function ReviewForm() {
         </span>
       </div>
 
-      <textarea placeholder="Tell us about your experience working with us *" rows={5} value={form.quote}
+      <textarea aria-label="Your review" required maxLength={2000} placeholder="Tell us about your experience working with us *" rows={5} value={form.quote}
         onChange={(e) => setForm({ ...form, quote: e.target.value })}
-        className="mb-6 w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+        className="mb-6 w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
 
       <Turnstile onToken={handleToken} onExpire={handleExpire} />
       <button type="button" onClick={handleSubmit} disabled={!canSubmit}

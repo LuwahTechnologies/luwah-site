@@ -292,32 +292,32 @@ export function ConsultationForm() {
                 {step === 0 && (
                   <div className="flex flex-col gap-5">
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>Full Name *</label>
-                      <input type="text" value={form.fullName} onChange={(e) => update({ fullName: e.target.value })} placeholder="Jane Rodriguez" className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                      <label htmlFor="c-name" className="mb-1.5 block" style={labelStyle}>Full Name *</label>
+                      <input id="c-name" autoComplete="name" required maxLength={120} type="text" value={form.fullName} onChange={(e) => update({ fullName: e.target.value })} placeholder="Jane Rodriguez" className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>Email *</label>
-                      <input type="email" value={form.email} onChange={(e) => update({ email: e.target.value })} placeholder="jane@herbusiness.com" className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                      <label htmlFor="c-email" className="mb-1.5 block" style={labelStyle}>Email *</label>
+                      <input id="c-email" autoComplete="email" required maxLength={254} type="email" value={form.email} onChange={(e) => update({ email: e.target.value })} placeholder="jane@herbusiness.com" className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>Phone (optional)</label>
-                      <input type="tel" value={form.phone} onChange={(e) => update({ phone: e.target.value })} placeholder="(720) 555-1234" className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                      <label htmlFor="c-phone" className="mb-1.5 block" style={labelStyle}>Phone (optional)</label>
+                      <input id="c-phone" autoComplete="tel" maxLength={40} type="tel" value={form.phone} onChange={(e) => update({ phone: e.target.value })} placeholder="(720) 555-1234" className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>Business Name *</label>
-                      <input type="text" value={form.businessName} onChange={(e) => update({ businessName: e.target.value })} placeholder="Rodriguez Beauty Studio" className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                      <label htmlFor="c-business" className="mb-1.5 block" style={labelStyle}>Business Name *</label>
+                      <input id="c-business" autoComplete="organization" required maxLength={160} type="text" value={form.businessName} onChange={(e) => update({ businessName: e.target.value })} placeholder="Rodriguez Beauty Studio" className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>Industry *</label>
-                      <select value={form.industry} onChange={(e) => update({ industry: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle}>
+                      <label htmlFor="c-industry" className="mb-1.5 block" style={labelStyle}>Industry *</label>
+                      <select id="c-industry" required value={form.industry} onChange={(e) => update({ industry: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle}>
                         <option value="">Select your industry</option>
                         {INDUSTRIES.map((ind) => (<option key={ind} value={ind}>{ind}</option>))}
                       </select>
                     </div>
                     {form.industry === "Other" && (
                       <div>
-                        <label className="mb-1.5 block" style={labelStyle}>Specify industry</label>
-                        <input type="text" value={form.industryOther} onChange={(e) => update({ industryOther: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                        <label htmlFor="c-industry-other" className="mb-1.5 block" style={labelStyle}>Specify industry</label>
+                        <input id="c-industry-other" maxLength={120} type="text" value={form.industryOther} onChange={(e) => update({ industryOther: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                       </div>
                     )}
                   </div>
@@ -335,16 +335,16 @@ export function ConsultationForm() {
                       { label: "Email Marketing", key: "emailMarketing" as const, opts: ["Mailchimp", "Constant Contact", "None", "Other"] },
                     ].map((field) => (
                       <div key={field.key}>
-                        <label className="mb-1.5 block" style={labelStyle}>{field.label}</label>
-                        <select value={form[field.key]} onChange={(e) => update({ [field.key]: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle}>
+                        <label htmlFor={"c-"+field.key} className="mb-1.5 block" style={labelStyle}>{field.label}</label>
+                        <select id={"c-"+field.key} value={form[field.key]} onChange={(e) => update({ [field.key]: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle}>
                           <option value="">Select or skip</option>
                           {field.opts.map((o) => (<option key={o} value={o}>{o}</option>))}
                         </select>
                       </div>
                     ))}
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>Other tools you use</label>
-                      <textarea value={form.otherTools} onChange={(e) => update({ otherTools: e.target.value })} placeholder="Any other software or tools..." rows={2} className="w-full resize-y rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                      <label htmlFor="c-tools" className="mb-1.5 block" style={labelStyle}>Other tools you use</label>
+                      <textarea id="c-tools" maxLength={500} value={form.otherTools} onChange={(e) => update({ otherTools: e.target.value })} placeholder="Any other software or tools..." rows={2} className="w-full resize-y rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                   </div>
                 )}
@@ -352,31 +352,31 @@ export function ConsultationForm() {
                 {step === 2 && (
                   <div className="flex flex-col gap-5">
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>What&apos;s your biggest challenge? *</label>
+                      <label htmlFor="c-challenge" className="mb-1.5 block" style={labelStyle}>What&apos;s your biggest challenge? *</label>
                       <p className="mb-2 text-xs" style={{ color: "var(--color-text-muted)" }}>
                         Describe what&apos;s taking up too much time or what process frustrates you most. (Min 20 characters)
                       </p>
-                      <textarea value={form.biggestChallenge} onChange={(e) => update({ biggestChallenge: e.target.value })} rows={4} className="w-full resize-y rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle} />
+                      <textarea id="c-challenge" required maxLength={2000} value={form.biggestChallenge} onChange={(e) => update({ biggestChallenge: e.target.value })} rows={4} className="w-full resize-y rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle} />
                     </div>
                     <div>
-                      <label className="mb-2 block" style={labelStyle}>What would help most?</label>
-                      <div className="flex flex-wrap gap-2">
+                      <div id="g-help" className="mb-2 block" style={labelStyle}>What would help most?</div>
+                      <div role="group" aria-labelledby="g-help" className="flex flex-wrap gap-2">
                         {HELP_AREAS.map((area) => (
                           <button key={area} type="button" onClick={() => toggleArray("helpAreas", area)}
                             className="chip-button rounded-md px-4 py-2 text-sm transition-all"
-                            style={chipStyle(form.helpAreas.includes(area))}>
+                            aria-pressed={form.helpAreas.includes(area)} style={chipStyle(form.helpAreas.includes(area))}>
                             {area}
                           </button>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <label className="mb-2 block" style={labelStyle}>How urgent is this?</label>
-                      <div className="flex flex-wrap gap-2">
+                      <div id="g-urgent" className="mb-2 block" style={labelStyle}>How urgent is this?</div>
+                      <div role="group" aria-labelledby="g-urgent" className="flex flex-wrap gap-2">
                         {["Just exploring", "Planning for next quarter", "Need help now"].map((opt) => (
                           <button key={opt} type="button" onClick={() => update({ urgency: opt })}
                             className="chip-button rounded-md px-4 py-2 text-sm transition-all"
-                            style={chipStyle(form.urgency === opt)}>
+                            aria-pressed={form.urgency === opt} style={chipStyle(form.urgency === opt)}>
                             {opt}
                           </button>
                         ))}
@@ -388,32 +388,32 @@ export function ConsultationForm() {
                 {step === 3 && (
                   <div className="flex flex-col gap-5">
                     <div>
-                      <label className="mb-2 block" style={labelStyle}>Preferred contact method *</label>
-                      <div className="flex gap-2">
+                      <div id="g-contact" className="mb-2 block" style={labelStyle}>Preferred contact method *</div>
+                      <div role="group" aria-labelledby="g-contact" className="flex gap-2">
                         {["Email", "Phone", "Either works"].map((opt) => (
                           <button key={opt} type="button" onClick={() => update({ preferredContact: opt })}
                             className="chip-button rounded-md px-4 py-2 text-sm transition-all"
-                            style={chipStyle(form.preferredContact === opt)}>
+                            aria-pressed={form.preferredContact === opt} style={chipStyle(form.preferredContact === opt)}>
                             {opt}
                           </button>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <label className="mb-2 block" style={labelStyle}>Best days/times</label>
-                      <div className="flex flex-wrap gap-2">
+                      <div id="g-times" className="mb-2 block" style={labelStyle}>Best days/times</div>
+                      <div role="group" aria-labelledby="g-times" className="flex flex-wrap gap-2">
                         {["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Weekends"].map((t) => (
                           <button key={t} type="button" onClick={() => toggleArray("availability", t)}
                             className="chip-button rounded-md px-4 py-2 text-sm transition-all"
-                            style={chipStyle(form.availability.includes(t))}>
+                            aria-pressed={form.availability.includes(t)} style={chipStyle(form.availability.includes(t))}>
                             {t}
                           </button>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <label className="mb-1.5 block" style={labelStyle}>How did you find us?</label>
-                      <select value={form.referralSource} onChange={(e) => update({ referralSource: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none" style={inputStyle}>
+                      <label htmlFor="c-referral" className="mb-1.5 block" style={labelStyle}>How did you find us?</label>
+                      <select id="c-referral"  value={form.referralSource} onChange={(e) => update({ referralSource: e.target.value })} className="w-full rounded-lg px-4 py-3 text-sm outline-none contact-input" style={inputStyle}>
                         <option value="">Select or skip</option>
                         {REFERRAL_SOURCES.map((o) => (<option key={o} value={o}>{o}</option>))}
                       </select>

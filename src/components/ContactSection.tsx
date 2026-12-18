@@ -182,14 +182,18 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
                   <label
+                    htmlFor="cs-name"
                     className="mb-1.5 block text-sm font-medium"
                     style={{ color: "var(--color-text-primary)" }}
                   >
                     Full Name
                   </label>
                   <input
+                    id="cs-name"
                     type="text"
                     placeholder="John Doe"
+                    autoComplete="name"
+                    maxLength={120}
                     required
                     value={formData.fullName}
                     onChange={(e) =>
@@ -202,14 +206,18 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
 
                 <div>
                   <label
+                    htmlFor="cs-company"
                     className="mb-1.5 block text-sm font-medium"
                     style={{ color: "var(--color-text-primary)" }}
                   >
                     Company Name
                   </label>
                   <input
+                    id="cs-company"
                     type="text"
                     placeholder="Acme Inc."
+                    autoComplete="organization"
+                    maxLength={160}
                     value={formData.companyName}
                     onChange={(e) =>
                       setFormData({ ...formData, companyName: e.target.value })
@@ -221,14 +229,18 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
 
                 <div>
                   <label
+                    htmlFor="cs-email"
                     className="mb-1.5 block text-sm font-medium"
                     style={{ color: "var(--color-text-primary)" }}
                   >
                     Email
                   </label>
                   <input
+                    id="cs-email"
                     type="email"
                     placeholder="john@company.com"
+                    autoComplete="email"
+                    maxLength={254}
                     required
                     value={formData.email}
                     onChange={(e) =>
@@ -241,12 +253,15 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
 
                 <div>
                   <label
+                    htmlFor="cs-message"
                     className="mb-1.5 block text-sm font-medium"
                     style={{ color: "var(--color-text-primary)" }}
                   >
                     Message
                   </label>
                   <textarea
+                    id="cs-message"
+                    maxLength={2000}
                     placeholder="Tell us about your business and what you'd like to automate."
                     required
                     rows={4}
