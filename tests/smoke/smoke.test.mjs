@@ -381,7 +381,8 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
       const T = PATH_TOKEN;
       // React flight data holds quoted references such as "$1" and "$L10".
       // Strip those whole tokens so only real text can match a price pattern.
-      const noFlight = (html) => html.replace(/\\?"\$[0-9A-Za-z]+\\?"/g, "");
+      // Next 16.5 also emits path refs such as "$19:props:children".
+      const noFlight = (html) => html.replace(/\\?"\$[0-9A-Za-z]+(?::[\w$]+)*\\?"/g, "");
 
       it("shows no dollar amounts on /order, /web-design, /faq, /about", async () => {
         for (const p of ["/order", "/web-design", "/faq", "/about", "/intake/website"]) {
