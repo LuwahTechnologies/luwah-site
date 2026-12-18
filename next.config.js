@@ -12,10 +12,6 @@ const nextConfig = {
   ...(process.env.NEXT_OUTPUT === "standalone"
     ? { output: "standalone", experimental: { isrFlushToDisk: false } }
     : {}),
-  // The Render free plan has about 512 MB. next build runs out of heap in its
-  // TypeScript step there (2026-12-17, 652b65d). CI runs `tsc --noEmit` before
-  // every merge, so Render skips the duplicate check. RENDER is set by Render only.
-  ...(process.env.RENDER === "true" ? { typescript: { ignoreBuildErrors: true } } : {}),
   images: {
     unoptimized: true,
     remotePatterns: [
