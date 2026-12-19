@@ -82,7 +82,7 @@ export function PortfolioSection() {
               <div className="flex flex-1 flex-col justify-between gap-6 p-7 md:flex-row md:items-start md:p-8">
                 <div className="flex-1">
                   <span
-                    className="mb-3 block text-xs font-semibold uppercase tracking-widest"
+                    className="mb-3 block text-sm font-semibold"
                     style={{ color: "var(--color-copper)" }}
                   >
                     {project.category}

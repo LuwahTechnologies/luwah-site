@@ -250,7 +250,7 @@ export function ConsultationForm() {
               <div key={s} className="flex items-center gap-3">
                 <button
                   onClick={() => i < step && setStep(i)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition-all"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition-colors"
                   style={{
                     backgroundColor: i <= step ? "var(--color-copper)" : "var(--color-bg-elevated)",
                     color: i <= step ? "#09090b" : "var(--color-text-muted)",
@@ -363,7 +363,7 @@ export function ConsultationForm() {
                       <div role="group" aria-labelledby="g-help" className="flex flex-wrap gap-2">
                         {HELP_AREAS.map((area) => (
                           <button key={area} type="button" onClick={() => toggleArray("helpAreas", area)}
-                            className="chip-button rounded-md px-4 py-2 text-sm transition-all"
+                            className="chip-button rounded-md px-4 py-2 text-sm transition-colors"
                             aria-pressed={form.helpAreas.includes(area)} style={chipStyle(form.helpAreas.includes(area))}>
                             {area}
                           </button>
@@ -375,7 +375,7 @@ export function ConsultationForm() {
                       <div role="group" aria-labelledby="g-urgent" className="flex flex-wrap gap-2">
                         {["Just exploring", "Planning for next quarter", "Need help now"].map((opt) => (
                           <button key={opt} type="button" onClick={() => update({ urgency: opt })}
-                            className="chip-button rounded-md px-4 py-2 text-sm transition-all"
+                            className="chip-button rounded-md px-4 py-2 text-sm transition-colors"
                             aria-pressed={form.urgency === opt} style={chipStyle(form.urgency === opt)}>
                             {opt}
                           </button>
@@ -392,7 +392,7 @@ export function ConsultationForm() {
                       <div role="group" aria-labelledby="g-contact" className="flex gap-2">
                         {["Email", "Phone", "Either works"].map((opt) => (
                           <button key={opt} type="button" onClick={() => update({ preferredContact: opt })}
-                            className="chip-button rounded-md px-4 py-2 text-sm transition-all"
+                            className="chip-button rounded-md px-4 py-2 text-sm transition-colors"
                             aria-pressed={form.preferredContact === opt} style={chipStyle(form.preferredContact === opt)}>
                             {opt}
                           </button>
@@ -404,7 +404,7 @@ export function ConsultationForm() {
                       <div role="group" aria-labelledby="g-times" className="flex flex-wrap gap-2">
                         {["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Weekends"].map((t) => (
                           <button key={t} type="button" onClick={() => toggleArray("availability", t)}
-                            className="chip-button rounded-md px-4 py-2 text-sm transition-all"
+                            className="chip-button rounded-md px-4 py-2 text-sm transition-colors"
                             aria-pressed={form.availability.includes(t)} style={chipStyle(form.availability.includes(t))}>
                             {t}
                           </button>
@@ -466,9 +466,7 @@ export function ConsultationForm() {
 
           <div className="mt-8 flex flex-wrap justify-center gap-6 text-xs" style={{ color: "var(--color-text-muted)" }}>
             <span>30-minute free call</span>
-            <span>&middot;</span>
             <span>No sales pitch</span>
-            <span>&middot;</span>
             <span>Response within 24 hours</span>
           </div>
         </div>

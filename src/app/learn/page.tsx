@@ -47,7 +47,7 @@ export default async function LearnPage() {
                     <Link
                       key={g.slug}
                       href={`/learn/${g.slug}`}
-                      className="card p-5 no-underline transition-all"
+                      className="card p-5 no-underline transition-colors"
                     >
                       <p className="mb-1 font-semibold" style={{ fontFamily: "var(--font-display)", color: "var(--color-text-primary)" }}>
                         {g.title}

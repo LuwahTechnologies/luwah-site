@@ -80,7 +80,7 @@ export function BlogPostContent({ post }: { post: BlogPost }) {
           >
             <div className="mb-4 flex items-center gap-4">
               <span
-                className="text-xs font-semibold uppercase tracking-widest"
+                className="text-sm font-semibold"
                 style={{ color: "var(--color-copper)" }}
               >
                 {post.category}

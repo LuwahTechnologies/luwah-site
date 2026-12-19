@@ -125,7 +125,7 @@ export default function AgreementsPage() {
                 </h2>
                 <p className="mb-4">{agreement.whenUsed}</p>
                 <h3
-                  className="mb-2 text-xs font-semibold uppercase tracking-widest"
+                  className="mb-2 text-sm font-semibold"
                   style={{ color: "var(--color-text-muted)" }}
                 >
                   Key terms
