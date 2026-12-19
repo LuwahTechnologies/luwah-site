@@ -423,7 +423,8 @@ export function ConsultationForm() {
                         className="mt-1 h-4 w-4 rounded"
                         style={{ accentColor: "var(--color-copper)" }} />
                       <span className="text-xs leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>
-                        I agree that Luwah Technologies may store and use this information to contact me about my consultation request. My data will not be shared with third parties.
+                        I agree that Luwah Technologies may store and use this information to contact me about my consultation request. My data is shared only with the service providers listed in the{" "}
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy Policy</a>.
                       </span>
                     </label>
                   </div>
