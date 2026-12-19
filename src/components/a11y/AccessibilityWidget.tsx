@@ -1015,7 +1015,7 @@ function SwitchVisual({ on }: { on: boolean }) {
       className={`relative inline-block h-6 w-11 shrink-0 rounded-full transition-colors ${on ? ACCENT_GRADIENT : "bg-a11yline"}`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`}
+        className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : "translate-x-0"}`}
       />
     </span>
   );
@@ -1054,7 +1054,7 @@ function Tile({
       // boolean-only and would misreport a 3/4/5-state control).
       aria-pressed={cycling ? undefined : active}
       aria-label={cycling ? `${label}: ${stateLabel}. ${activateNext}` : label}
-      className={`flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 transition-all ${
+      className={`flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 transition-[color,background-color,border-color,box-shadow,transform] ${
         active
           ? "border-a11ybrand-700 bg-a11ybrand-100 shadow-sm ring-1 ring-a11yaccent-600/50"
           : "border-a11yline bg-white hover:-translate-y-px hover:border-a11ybrand-300 hover:shadow-sm"

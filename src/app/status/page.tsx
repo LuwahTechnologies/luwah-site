@@ -56,7 +56,7 @@ export default function StatusPage() {
                 style={{ borderColor: "var(--color-border)" }}
               >
                 <dt
-                  className="w-40 shrink-0 text-xs font-semibold uppercase tracking-widest"
+                  className="w-40 shrink-0 text-sm font-semibold"
                   style={{ color: "var(--color-text-muted)" }}
                 >
                   {row.label}

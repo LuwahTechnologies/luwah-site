@@ -102,7 +102,7 @@ export function AboutContent() {
                 <p>
                   I founded Luwah Technologies to bridge that gap. By using
                   open-source tools like n8n and self-hosted infrastructure, I
-                  build enterprise-grade automation that actually makes sense for
+                  build automation that actually makes sense for
                   a small business budget.
                 </p>
               </div>
@@ -145,7 +145,7 @@ export function AboutContent() {
                     className="text-sm font-semibold no-underline"
                     style={{ color: "var(--color-copper)" }}
                   >
-                    View Resume →
+                    View resume
                   </a>
                 </div>
               </div>

@@ -62,7 +62,7 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
   };
 
   const inputClassName =
-    "w-full rounded-lg px-4 py-3 text-sm outline-none transition-all duration-200 contact-input";
+    "w-full rounded-lg px-4 py-3 text-sm outline-none transition-colors duration-200 contact-input";
 
   const inputStyle: React.CSSProperties = {
     backgroundColor: "var(--color-bg-input)",
@@ -161,7 +161,7 @@ export function ContactSection({ contact }: { contact?: ContactInfo }) {
                   className="mb-4 flex h-12 w-12 items-center justify-center rounded-full"
                   style={{ backgroundColor: "var(--color-copper-subtle)" }}
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-copper)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-copper)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
