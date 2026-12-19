@@ -1,5 +1,8 @@
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
+// Same URL as the footer "Leave a Google review" link.
+const GOOGLE_LISTING_URL = "https://maps.app.goo.gl/YWThgDPBMUsTQNVD8";
+
 /** @type {import('next').NextConfig} */
 // Report-only so a missed host logs a console warning instead of breaking a
 // page. Enforce after a week of clean browser consoles. 'unsafe-inline' stays
@@ -75,6 +78,11 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/pricing", destination: "/services", permanent: true },
+      // On-site reviews retired. Old links, including the private /review form
+      // sent to clients, now land on the Google listing. Temporary so a changed
+      // listing URL is never cached by browsers.
+      { source: "/review", destination: GOOGLE_LISTING_URL, permanent: false },
+      { source: "/reviews", destination: GOOGLE_LISTING_URL, permanent: false },
       {
         source: "/hub",
         destination: "https://links.luwahtechnologies.com/@hub",

@@ -6,7 +6,6 @@ import webCatalog from "./webCatalog";
 import webOrder from "./webOrder";
 import buildIntake from "./buildIntake";
 import automationIntake from "./automationIntake";
-import review from "./review";
 import guide from "./guide";
 
 export const schemaTypes = [
@@ -18,6 +17,5 @@ export const schemaTypes = [
   webOrder,
   buildIntake,
   automationIntake,
-  review,
   guide,
 ];

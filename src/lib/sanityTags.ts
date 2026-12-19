@@ -9,7 +9,6 @@ export const SANITY_DOC_TYPES = [
   "webCatalog",
   "post",
   "project",
-  "review",
   "guide",
 ] as const;
 

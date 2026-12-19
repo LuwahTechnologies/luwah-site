@@ -29,7 +29,6 @@ const NAV: NavGroup[] = [
     label: "Work",
     items: [
       { href: "/work", label: "Case Studies" },
-      { href: "/reviews", label: "Reviews" },
     ],
   },
   {
