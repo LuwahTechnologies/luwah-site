@@ -23,7 +23,7 @@ export function CaseStudyContent({ project }: { project: Project }) {
               it would hide them until the JS bundle hydrates. */}
           <div className="anim-rise">
             <span
-              className="mb-4 block text-xs font-semibold uppercase tracking-widest"
+              className="mb-4 block text-sm font-semibold"
               style={{ color: "var(--color-copper)" }}
             >
               {project.category}
@@ -44,7 +44,7 @@ export function CaseStudyContent({ project }: { project: Project }) {
                 {project.client && (
                   <div>
                     <span
-                      className="block text-xs font-semibold uppercase tracking-widest"
+                      className="block text-sm font-semibold"
                       style={{ color: "var(--color-text-muted)" }}
                     >
                       Client
@@ -55,7 +55,7 @@ export function CaseStudyContent({ project }: { project: Project }) {
                 {project.location && (
                   <div>
                     <span
-                      className="block text-xs font-semibold uppercase tracking-widest"
+                      className="block text-sm font-semibold"
                       style={{ color: "var(--color-text-muted)" }}
                     >
                       Location
@@ -66,7 +66,7 @@ export function CaseStudyContent({ project }: { project: Project }) {
                 {project.industry && (
                   <div>
                     <span
-                      className="block text-xs font-semibold uppercase tracking-widest"
+                      className="block text-sm font-semibold"
                       style={{ color: "var(--color-text-muted)" }}
                     >
                       Industry
@@ -77,7 +77,7 @@ export function CaseStudyContent({ project }: { project: Project }) {
                 {project.completed && (
                   <div>
                     <span
-                      className="block text-xs font-semibold uppercase tracking-widest"
+                      className="block text-sm font-semibold"
                       style={{ color: "var(--color-text-muted)" }}
                     >
                       Completed

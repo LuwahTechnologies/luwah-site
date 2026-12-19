@@ -68,7 +68,7 @@ export default async function GuidePage({ params }: PageProps) {
         <Link href="/learn" className="mb-8 inline-flex items-center gap-2 text-sm no-underline" style={{ color: "var(--color-text-secondary)" }}>
           <ArrowLeft size={16} /> Back to Learn
         </Link>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-copper)" }}>
+        <p className="mb-2 text-sm font-semibold" style={{ color: "var(--color-copper)" }}>
           {guide.category}
         </p>
         <h1 className="mb-5 text-3xl font-bold md:text-4xl" style={{ fontFamily: "var(--font-display)" }}>

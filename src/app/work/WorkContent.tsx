@@ -46,7 +46,7 @@ export function WorkContent({ projects }: { projects: ProjectSummary[] }) {
               </div>
               <div className="flex flex-col justify-center p-8 md:p-10">
                 <span
-                  className="mb-3 text-xs font-semibold uppercase tracking-widest"
+                  className="mb-3 text-sm font-semibold"
                   style={{ color: "var(--color-copper)" }}
                 >
                   {featured.category}
@@ -105,7 +105,7 @@ export function WorkContent({ projects }: { projects: ProjectSummary[] }) {
                   </div>
                   <div className="p-6">
                     <span
-                      className="mb-2 block text-xs font-semibold uppercase tracking-widest"
+                      className="mb-2 block text-sm font-semibold"
                       style={{ color: "var(--color-copper)" }}
                     >
                       {p.category}

@@ -47,14 +47,14 @@ export default async function BlogPage() {
                       src={post.image}
                       alt={post.title}
                       fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="object-cover"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 370px"
                     />
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <div className="mb-2 flex items-center gap-3">
                       <span
-                        className="text-xs font-semibold uppercase tracking-widest"
+                        className="text-sm font-semibold"
                         style={{ color: "var(--color-copper)" }}
                       >
                         {post.category}

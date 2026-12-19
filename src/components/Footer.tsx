@@ -97,7 +97,7 @@ export function Footer() {
           ).map((section) => (
             <div key={section.title}>
               <h3
-                className="mb-4 text-xs font-semibold uppercase tracking-widest"
+                className="mb-4 text-sm font-semibold"
                 style={{ color: "var(--color-text-muted)" }}
               >
                 {section.title}
@@ -120,7 +120,7 @@ export function Footer() {
 
           <div>
             <h3
-              className="mb-4 text-xs font-semibold uppercase tracking-widest"
+              className="mb-4 text-sm font-semibold"
               style={{ color: "var(--color-text-muted)" }}
             >
               Contact
