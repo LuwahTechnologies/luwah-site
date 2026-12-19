@@ -1054,7 +1054,7 @@ function Tile({
       // boolean-only and would misreport a 3/4/5-state control).
       aria-pressed={cycling ? undefined : active}
       aria-label={cycling ? `${label}: ${stateLabel}. ${activateNext}` : label}
-      className={`flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 transition-colors ${
+      className={`flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 transition-[color,background-color,border-color,box-shadow,transform] ${
         active
           ? "border-a11ybrand-700 bg-a11ybrand-100 shadow-sm ring-1 ring-a11yaccent-600/50"
           : "border-a11yline bg-white hover:-translate-y-px hover:border-a11ybrand-300 hover:shadow-sm"
