@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { ConsentBanner, CONSENT_EVENT, readConsent } from "@/components/ConsentBanner";
+import {
+  ConsentBanner,
+  CONSENT_EVENT,
+  gpcEnabled,
+  readConsent,
+} from "@/components/ConsentBanner";
 
 // Inlined at build. Validated because it is written into an inline script.
 const RAW_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
@@ -43,8 +48,12 @@ export function trackEvent(
 export function Analytics() {
   const pathname = usePathname();
   const [granted, setGranted] = useState(false);
+  // Checked after mount so server and client markup match. A Global Privacy
+  // Control signal means the tag never loads, as the privacy page promises.
+  const [tagAllowed, setTagAllowed] = useState(false);
 
   useEffect(() => {
+    setTagAllowed(!gpcEnabled());
     const sync = () => setGranted(readConsent() === "granted");
     sync();
     window.addEventListener(CONSENT_EVENT, sync);
@@ -71,17 +80,21 @@ export function Analytics() {
       {/* Loads before consent so Google can detect the tag. Every consent
           type starts denied, so no cookies are set until the visitor accepts.
           Accepting grants analytics_storage only. Ad storage stays denied. */}
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${LOAD_ID}`}
-        strategy="afterInteractive"
-      />
-      <Script id="ga-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});gtag('js',new Date());${
-          GA_ID
-            ? `gtag('config','${GA_ID}',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`
-            : ""
-        }${ADS_ID ? `gtag('config','${ADS_ID}',{allow_ad_personalization_signals:false});` : ""}`}
-      </Script>
+      {tagAllowed && (
+        <>
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${LOAD_ID}`}
+            strategy="afterInteractive"
+          />
+          <Script id="ga-init" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});gtag('js',new Date());${
+              GA_ID
+                ? `gtag('config','${GA_ID}',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`
+                : ""
+            }${ADS_ID ? `gtag('config','${ADS_ID}',{allow_ad_personalization_signals:false});` : ""}`}
+          </Script>
+        </>
+      )}
     </>
   );
 }
