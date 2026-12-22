@@ -8,6 +8,10 @@ import { ConsentBanner, CONSENT_EVENT, readConsent } from "@/components/ConsentB
 // Inlined at build. Validated because it is written into an inline script.
 const RAW_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 const GA_ID = /^G-[A-Z0-9]{4,20}$/.test(RAW_ID) ? RAW_ID : "";
+const RAW_ADS = process.env.NEXT_PUBLIC_GADS_ID ?? "";
+const ADS_ID = /^AW-[0-9]{6,15}$/.test(RAW_ADS) ? RAW_ADS : "";
+// gtag.js needs one id in the URL. Every other id is added through config.
+const LOAD_ID = GA_ID || ADS_ID;
 
 declare global {
   interface Window {
@@ -31,7 +35,7 @@ export function trackEvent(
   name: string,
   params?: Record<string, string | number | boolean>,
 ): void {
-  if (!GA_ID || typeof window === "undefined") return;
+  if (!LOAD_ID || typeof window === "undefined") return;
   if (readConsent() !== "granted" || typeof window.gtag !== "function") return;
   window.gtag("event", name, params);
 }
@@ -47,22 +51,37 @@ export function Analytics() {
     return () => window.removeEventListener(CONSENT_EVENT, sync);
   }, []);
 
-  if (!GA_ID || excluded(pathname)) return null;
+  useEffect(() => {
+    if (!granted || typeof window === "undefined") return;
+    // Queue on dataLayer so it works even if gtag.js has not finished loading.
+    const w = window as Window;
+    w.dataLayer = w.dataLayer || [];
+    (function (..._a: unknown[]) {
+      // gtag requires an arguments object, not an array.
+      // eslint-disable-next-line prefer-rest-params
+      w.dataLayer!.push(arguments);
+    })("consent", "update", { analytics_storage: "granted" });
+  }, [granted]);
+
+  if (!LOAD_ID || excluded(pathname)) return null;
 
   return (
     <>
       <ConsentBanner />
-      {granted && (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-            strategy="afterInteractive"
-          />
-          <Script id="ga-init" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`}
-          </Script>
-        </>
-      )}
+      {/* Loads before consent so Google can detect the tag. Every consent
+          type starts denied, so no cookies are set until the visitor accepts.
+          Accepting grants analytics_storage only. Ad storage stays denied. */}
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${LOAD_ID}`}
+        strategy="afterInteractive"
+      />
+      <Script id="ga-init" strategy="afterInteractive">
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});gtag('js',new Date());${
+          GA_ID
+            ? `gtag('config','${GA_ID}',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`
+            : ""
+        }${ADS_ID ? `gtag('config','${ADS_ID}',{allow_ad_personalization_signals:false});` : ""}`}
+      </Script>
     </>
   );
 }
