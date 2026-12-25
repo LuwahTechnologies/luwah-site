@@ -3,6 +3,9 @@ import crypto from "crypto";
 import { writeClient } from "@/lib/sanityWrite";
 import { rateLimit, clientKey } from "@/lib/rateLimit";
 import { reportError } from "@/lib/report";
+import { signPayload } from "@/lib/signPayload";
+
+const PARTIAL_SOURCES = ["consultation", "build-intake", "automation-intake", "order"] as const;
 
 /**
  * POST /api/partial
@@ -26,7 +29,10 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const name = typeof body.name === "string" ? body.name.slice(0, 200) : "";
     const email = typeof body.email === "string" ? body.email.slice(0, 200) : "";
-    const step = Number.isInteger(body.step) ? body.step : 1;
+    // Clamped: n8n stores step in a TINYINT, and an overflow would break its dedupe record.
+    const step = Number.isInteger(body.step) ? Math.min(Math.max(body.step, 1), 10) : 1;
+    // Allowlist, so a client cannot put arbitrary text in the follow-up alert.
+    const formSource = PARTIAL_SOURCES.find((s) => s === body.source) ?? "consultation";
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -58,17 +64,22 @@ export async function POST(request: Request) {
       }
     }
 
-    // Preserve the existing n8n partial automation, now called server-side so
-    // the webhook URL and payload never leave the server.
+    // Signed server-side forward. n8n waits, skips anyone who finished the form,
+    // then emails the lead and alerts the owner. Base is the n8n webhook root.
     const base = process.env.NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL;
     if (base) {
       try {
-        await fetch(`${base}/intake-step-${step}`, {
+        const payload = { name, email, step, source: formSource, timestamp: new Date().toISOString() };
+        const res = await fetch(`${base.replace(/\/+$/, "")}/intake-partial`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, step, timestamp: new Date().toISOString() }),
+          headers: {
+            "Content-Type": "application/json",
+            "X-Webhook-Signature": signPayload(payload),
+          },
+          body: JSON.stringify(payload),
           signal: AbortSignal.timeout(8000),
         });
+        if (!res.ok) reportError("api.partial.n8n", new Error(`n8n responded ${res.status}`));
       } catch (err) {
         reportError("api.partial.n8n", err);
       }
