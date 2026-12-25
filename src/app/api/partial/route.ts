@@ -67,7 +67,10 @@ export async function POST(request: Request) {
     // Signed server-side forward. n8n waits, skips anyone who finished the form,
     // then emails the lead and alerts the owner. Base is the n8n webhook root.
     const base = process.env.NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL;
-    if (base) {
+    if (!base) {
+      // Unset means no follow-up ever fires. Report it instead of skipping silently.
+      reportError("api.partial.n8n", new Error("NEXT_PUBLIC_N8N_PARTIAL_WEBHOOK_URL is not set"));
+    } else {
       try {
         const payload = { name, email, step, source: formSource, timestamp: new Date().toISOString() };
         const res = await fetch(`${base.replace(/\/+$/, "")}/intake-partial`, {
