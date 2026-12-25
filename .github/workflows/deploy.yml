@@ -48,8 +48,12 @@ jobs:
 
       - name: Notify Proxmox n8n of Successful Deploy
         if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.N8N_DEPLOY_WEBHOOK_URL }}
         run: |
-          curl -X POST ${{ secrets.N8N_DEPLOY_WEBHOOK_URL }} \
+          # Unset secret means the notice is not wired up. Skip instead of failing with curl exit 2.
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then echo "N8N_DEPLOY_WEBHOOK_URL not set, skipping."; exit 0; fi
+          curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
           -H "Content-Type: application/json" \
           -d '{"status": "success", "project": "luwah-technologies", "commit": "${{ github.sha }}", "timestamp": "'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}' \
           && echo "Deployment synced with home lab."
