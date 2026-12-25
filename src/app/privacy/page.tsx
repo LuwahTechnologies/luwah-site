@@ -62,8 +62,8 @@ export default function PrivacyPage() {
 
             <section id="cookies">
               <h2 className="mb-3 text-lg font-semibold" style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-display)" }}>Cookies & Tracking</h2>
-              <p>Cloudflare Turnstile is used for bot prevention and is cookieless. We do not use retargeting pixels or advertising scripts.</p>
-              <p className="mt-3">If enabled, we also use Google Analytics 4 to count visits and form submissions. It loads only after you click Accept on the consent banner, and it sets cookies. We turn on IP anonymization and turn off advertising features and ad personalization. Form events record only the form name and never what you type. Declining leaves the script unloaded. If your browser sends a Global Privacy Control signal, we treat it as Decline, show no banner, and never load the script. Your choice is saved in your browser and you can clear it by clearing site data. We never run it on internal admin pages.</p>
+              <p>Cloudflare Turnstile is used for bot prevention and is cookieless. We do not use retargeting pixels or advertising cookies.</p>
+              <p className="mt-3">If enabled, we use Google Analytics 4 to count visits and form submissions, and Google Ads conversion measurement to learn whether our own ads led to an inquiry. Google&apos;s tag script loads on every page when you visit, before you choose on the consent banner. Until you click Accept, it is set to deny all storage, so it sets no cookies and does not use your data for ad personalization. Clicking Accept allows analytics cookies only. Advertising storage and ad personalization stay off either way. We turn on IP anonymization and turn off advertising features. Form events record only the form name and never what you type. If your browser sends a Global Privacy Control signal, we treat it as Decline, show no banner, and never load the script. Your choice is saved in your browser and you can clear it by clearing site data. We never run it on internal admin pages.</p>
             </section>
 
             <section id="accessibility">
