@@ -173,7 +173,7 @@ export const DEFAULT_CATALOG: WebCatalog = {
     { key: "light", name: "Website Care Light", priceLabel: "$110/mo", includes: "Uptime and error monitoring, security updates, email support (48-hr response), 2 hrs/mo of changes." },
     { key: "standard", name: "Website Care Standard", priceLabel: "$200/mo", includes: "Everything in Light, plus priority email (24-hr response), 4 hrs/mo of changes." },
     { key: "premium", name: "Website Care Premium", priceLabel: "$300/mo", includes: "Everything in Standard, plus same-day response, 6 hrs/mo of changes, and a quarterly accessibility scan with a short report. Fixes use your included hours. Extra hours are quoted before the work starts." },
-    { key: "payg", name: "Pay as you go", priceLabel: "$110/hr", includes: "No subscription. Help on specific issues, 1 hour minimum." },
+    { key: "payg", name: "Pay as you go", priceLabel: "$130/hr", includes: "No subscription. Help on specific issues, 1 hour minimum." },
   ],
   legal:
     "Standard rates shown. Custom quotes may differ based on scope and timeline. Colorado professional services are exempt from sales tax per §39-26-104, C.R.S. Provider costs for services such as Stripe, Twilio, Sanity, Sentry, Resend and Slack are charged to you by the provider and are not part of any Website Care plan. Pricing effective 2026-10-03, subject to change.",
