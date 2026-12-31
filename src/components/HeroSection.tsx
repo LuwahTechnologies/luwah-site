@@ -14,7 +14,7 @@ interface HeroContent {
 // Built-in defaults. Used whenever the matching Sanity field is empty, so the
 // hero always renders even before any content is entered in Studio.
 const DEFAULTS = {
-  headline: "We build websites and automate the busywork for small businesses.",
+  headline: "Automations & Websites for small business",
   subhead:
     "We build automations across platforms (from cloud workflows to native scripts) so you can eliminate repetitive tasks, cut costs, and focus on work that matters.",
   primaryCtaLabel: "Book a Free Consultation",
