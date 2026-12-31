@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { writeClient } from "@/lib/sanityWrite";
+import { writeClient, privateId } from "@/lib/sanityWrite";
 import { verifyTurnstile } from "@/lib/verifyTurnstile";
 import { signPayload } from "@/lib/signPayload";
 import { rateLimit, clientKey } from "@/lib/rateLimit";
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     let stored = false;
     if (writeClient) {
       try {
-        await writeClient.create(doc as never);
+        await writeClient.create({ ...doc, _id: privateId() } as never);
         stored = true;
       } catch (err) {
         reportError("api.build-intake.store", err);

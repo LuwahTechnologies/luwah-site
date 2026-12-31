@@ -18,7 +18,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { rmSync, readFileSync } from "node:fs";
+import { rmSync, readFileSync, readdirSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -652,5 +652,21 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
         assert.equal(h1((await get(`/work/${SANITY_ONLY}`)).text), "Smoke project B v3");
       });
     });
+  });
+});
+
+// writeClient is null in the server tests above, so this one reads the source.
+describe("form records", () => {
+  it("are all created with a private id", () => {
+    const files = readdirSync(path.join(ROOT, "src"), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
+    let total = 0;
+    for (const file of files) {
+      const source = readFileSync(path.join(ROOT, "src", file), "utf8");
+      const creates = source.match(/writeClient\??\.create\(/g)?.length ?? 0;
+      const ids = source.match(/_id: privateId\(\)/g)?.length ?? 0;
+      assert.equal(ids, creates, `${file}: ${creates} create calls, ${ids} private ids`);
+      total += creates;
+    }
+    assert.ok(total > 0, "found no create calls to check");
   });
 });
