@@ -202,7 +202,7 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
     it("renders the homepage", async () => {
       const res = await get("/");
       assert.equal(res.status, 200);
-      assert.match(h1(res.text), /lead follow-up/i);
+      assert.match(h1(res.text), /websites and automate/i);
       assert.match(res.text, /application\/ld\+json/);
     });
 

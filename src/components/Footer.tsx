@@ -58,7 +58,8 @@ export function Footer() {
 
       {/* Footer Grid */}
       <section
-        className="mx-auto max-w-[var(--container-max)] px-6 py-12"
+        // The deep bottom padding keeps Back to top off the last footer line.
+        className="mx-auto max-w-[var(--container-max)] px-6 pt-12 pb-24"
         style={{ borderTop: "1px solid var(--color-border)" }}
       >
         <div className="mb-10 flex items-center gap-3">

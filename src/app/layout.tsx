@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat, Open_Sans, JetBrains_Mono, Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema } from "@/lib/structuredData";
@@ -111,6 +112,8 @@ export default function RootLayout({
           <main id="main-content" tabIndex={-1}>{children}</main>
           <Footer />
         </div>
+        {/* Outside #a11y-page-content: a CSS filter there would unpin it from the screen. */}
+        <BackToTop />
         <AccessibilityWidget />
         <ReadingOverlays />
         <ImageDescriptions />

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { DeferredVideo } from "@/components/DeferredVideo";
+import { HeroPills } from "@/components/HeroPills";
 
 interface HeroContent {
-  eyebrow?: string;
   headline?: string;
   subhead?: string;
   primaryCtaLabel?: string;
@@ -15,8 +14,7 @@ interface HeroContent {
 // Built-in defaults. Used whenever the matching Sanity field is empty, so the
 // hero always renders even before any content is entered in Studio.
 const DEFAULTS = {
-  eyebrow: "Workflow automation for small businesses",
-  headline: "We automate lead follow-up for small businesses, so no lead goes cold.",
+  headline: "We build websites and automate the busywork for small businesses.",
   subhead:
     "We build automations across platforms (from cloud workflows to native scripts) so you can eliminate repetitive tasks, cut costs, and focus on work that matters.",
   primaryCtaLabel: "Book a Free Consultation",
@@ -24,8 +22,6 @@ const DEFAULTS = {
   secondaryCtaLabel: "See Our Work",
   secondaryCtaHref: "/work",
 };
-
-const HERO_POINTS = ["Lead follow-up", "Reporting", "Customer messages and intake"];
 
 // Drop undefined/empty values so they do not override a non-empty default.
 function stripEmpty(obj?: HeroContent): Partial<HeroContent> {
@@ -55,56 +51,25 @@ export function HeroSection({ content }: { content?: HeroContent }) {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-[var(--container-max)] px-6 py-20 text-center md:py-28">
+      <div className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-6 py-20 text-center md:py-28">
         {/* No opacity animation here. This block holds the LCP element, and an
             opacity: 0 start in the server HTML hides it until hydration. */}
         <div className="anim-rise">
-          {/* Eyebrow pill */}
-          <div
-            className="mx-auto mb-8 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium"
-            style={{
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              color: "var(--color-text-secondary)",
-            }}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: "var(--color-copper)" }}
-            />
-            {c.eyebrow}
-          </div>
+          <HeroPills />
 
           <h1
-            className="mx-auto mb-6 max-w-4xl text-balance text-3xl font-bold sm:text-4xl md:text-6xl lg:text-7xl"
+            className="mx-auto mb-6 max-w-6xl text-balance break-words text-3xl font-bold md:text-4xl lg:text-5xl xl:text-6xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {c.headline}
           </h1>
 
           <p
-            className="mx-auto mb-6 max-w-xl text-lg"
+            className="mx-auto mb-10 max-w-xl text-lg"
             style={{ color: "var(--color-text-secondary)", lineHeight: 1.7 }}
           >
             {c.subhead}
           </p>
-
-          <ul
-            role="list"
-            className="mx-auto mb-10 flex w-fit flex-col items-start gap-2 text-left text-sm sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-6"
-            style={{ color: "var(--color-text-secondary)" }}
-          >
-            {HERO_POINTS.map((point) => (
-              <li key={point} className="flex items-center gap-2">
-                <Check
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: "var(--color-copper)" }}
-                  aria-hidden="true"
-                />
-                {point}
-              </li>
-            ))}
-          </ul>
 
           <div className="flex flex-wrap justify-center gap-3">
             <Link href={c.primaryCtaHref} className="btn-primary">

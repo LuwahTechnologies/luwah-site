@@ -10,10 +10,17 @@ const SERVICES = [
     showOnMobile: true,
   },
   {
-    icon: Mail,
-    title: "Lead Generation & Outreach",
+    icon: Globe,
+    title: "Website Design & Development",
     description:
-      "Automate lead sourcing, email follow-ups, and engagement to grow your business effortlessly.",
+      "Custom-built, fast-loading websites tailored to your brand, no templates, no lock-in, full ownership.",
+    showOnMobile: true,
+  },
+  {
+    icon: Mail,
+    title: "Email & Notifications",
+    description:
+      "Send confirmations, reminders and alerts automatically when something happens.",
     showOnMobile: false,
   },
   {
@@ -36,13 +43,6 @@ const SERVICES = [
     description:
       "Connect your CRM, e-commerce, accounting, and communication tools into unified workflows.",
     showOnMobile: false,
-  },
-  {
-    icon: Globe,
-    title: "Website Design & Development",
-    description:
-      "Custom-built, fast-loading websites tailored to your brand, no templates, no lock-in, full ownership.",
-    showOnMobile: true,
   },
 ];
 

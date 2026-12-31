@@ -15,8 +15,10 @@ interface NavGroup {
   label: string;
   items: NavItem[];
 }
+// A group opens a dropdown. A lone item is a plain link.
+type NavEntry = NavItem | NavGroup;
 
-const NAV: NavGroup[] = [
+const NAV: NavEntry[] = [
   {
     label: "Services",
     items: [
@@ -27,9 +29,7 @@ const NAV: NavGroup[] = [
   },
   {
     label: "Work",
-    items: [
-      { href: "/work", label: "Case Studies" },
-    ],
+    href: "/work",
   },
   {
     label: "Resources",
@@ -42,7 +42,6 @@ const NAV: NavGroup[] = [
     label: "Company",
     items: [
       { href: "/about", label: "About" },
-      { href: "/contact", label: "Contact" },
       { href: "/faq", label: "FAQ" },
     ],
   },
@@ -101,7 +100,17 @@ export function Header() {
 
           {/* Desktop grouped nav */}
           <nav className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setOpenMenu(null)}>
-            {NAV.map((group) => (
+            {NAV.map((group) => "href" in group ? (
+              <Link
+                key={group.label}
+                href={group.href}
+                onMouseEnter={() => setOpenMenu(null)}
+                className="nav-link inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-200"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                {group.label}
+              </Link>
+            ) : (
               <div
                 key={group.label}
                 className="relative"
@@ -148,6 +157,7 @@ export function Header() {
             ))}
             <Link
               href="/contact"
+              onMouseEnter={() => setOpenMenu(null)}
               className="nav-link inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-200"
               style={{ color: "var(--color-text-secondary)" }}
             >
@@ -189,6 +199,19 @@ export function Header() {
           >
             <div className="mx-auto flex max-w-md flex-col gap-1 px-6">
               {NAV.map((group) => {
+                if ("href" in group) {
+                  return (
+                    <Link
+                      key={group.label}
+                      href={group.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="border-b py-4 text-lg font-semibold no-underline"
+                      style={{ color: "var(--color-text-primary)", borderColor: "var(--color-border)" }}
+                    >
+                      {group.label}
+                    </Link>
+                  );
+                }
                 const open = openMobileGroup === group.label;
                 return (
                   <div key={group.label} className="border-b" style={{ borderColor: "var(--color-border)" }}>

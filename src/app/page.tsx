@@ -45,7 +45,6 @@ export default async function HomePage() {
       <HeroSection
         content={
           settings ? {
-            eyebrow: settings.heroEyebrow,
             headline: settings.heroHeadline,
             subhead: settings.heroSubhead,
             primaryCtaLabel: settings.heroPrimaryCtaLabel,
@@ -71,10 +70,12 @@ export default async function HomePage() {
           <p className="mb-8 text-base" style={{ color: "var(--color-text-secondary)" }}>
             Book a free consultation, or explore automation services and website builds.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-col items-center gap-4">
             <Link href="/consultation" className="btn-primary">Book a Free Consultation</Link>
-            <Link href="/services" className="btn-secondary">Automation Services</Link>
-            <Link href="/web-design" className="btn-secondary">Website Builds</Link>
+            <div className="flex flex-wrap justify-center gap-x-10">
+              <Link href="/services" className="footer-link inline-flex min-h-11 items-center text-sm underline underline-offset-4">Automation Services</Link>
+              <Link href="/web-design" className="footer-link inline-flex min-h-11 items-center text-sm underline underline-offset-4">Website Builds</Link>
+            </div>
           </div>
         </div>
       </section>

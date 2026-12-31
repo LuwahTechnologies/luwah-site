@@ -16,7 +16,6 @@ export default defineType({
   ],
   fields: [
     // ── Hero ──────────────────────────────────────────────
-    defineField({ name: "heroEyebrow", title: "Hero Eyebrow", type: "string", group: "hero" }),
     defineField({ name: "heroHeadline", title: "Hero Headline", type: "string", group: "hero" }),
     defineField({ name: "heroSubhead", title: "Hero Subheadline", type: "text", rows: 3, group: "hero" }),
     defineField({ name: "heroPrimaryCtaLabel", title: "Primary Button Label", type: "string", group: "hero" }),
