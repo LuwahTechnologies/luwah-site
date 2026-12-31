@@ -263,6 +263,19 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================
+   PAUSE AND BACK TO TOP (focus ring)
+   White between near-black, so one tone clears 3:1 on any ground the
+   accessibility widget can set. A class plus :focus-visible also outranks
+   the widget's "highlight buttons" outline.
+   ============================================ */
+
+.dual-focus:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #0b0b0b;
+}
+
+/* ============================================
    SKIP TO CONTENT
    ============================================ */
 

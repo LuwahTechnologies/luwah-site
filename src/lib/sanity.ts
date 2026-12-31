@@ -223,7 +223,6 @@ export interface PricingTier {
 }
 
 export interface SiteSettings {
-  heroEyebrow?: string;
   heroHeadline?: string;
   heroSubhead?: string;
   heroPrimaryCtaLabel?: string;

@@ -10,10 +10,17 @@ const SERVICES = [
     showOnMobile: true,
   },
   {
-    icon: Mail,
-    title: "Lead Generation & Outreach",
+    icon: Globe,
+    title: "Website Design & Development",
     description:
-      "Automate lead sourcing, email follow-ups, and engagement to grow your business effortlessly.",
+      "Custom-built, fast-loading websites tailored to your brand, no templates, no lock-in, full ownership.",
+    showOnMobile: true,
+  },
+  {
+    icon: Mail,
+    title: "Email & Notifications",
+    description:
+      "Send automatic confirmations, reminders and alerts for your forms, orders and bookings.",
     showOnMobile: false,
   },
   {
@@ -37,13 +44,6 @@ const SERVICES = [
       "Connect your CRM, e-commerce, accounting, and communication tools into unified workflows.",
     showOnMobile: false,
   },
-  {
-    icon: Globe,
-    title: "Website Design & Development",
-    description:
-      "Custom-built, fast-loading websites tailored to your brand, no templates, no lock-in, full ownership.",
-    showOnMobile: true,
-  },
 ];
 
 export function ServicesSection() {
@@ -66,7 +66,7 @@ export function ServicesSection() {
             className="mx-auto max-w-lg text-base"
             style={{ color: "var(--color-text-secondary)" }}
           >
-            Custom automation solutions scoped to your business.
+            Custom websites and automation solutions scoped to your business.
           </p>
         </div>
 

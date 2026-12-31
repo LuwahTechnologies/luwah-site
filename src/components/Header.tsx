@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ChevronDown } from "lucide-react";
@@ -15,8 +15,10 @@ interface NavGroup {
   label: string;
   items: NavItem[];
 }
+// A group opens a dropdown. A lone item is a plain link.
+type NavEntry = NavItem | NavGroup;
 
-const NAV: NavGroup[] = [
+const NAV: NavEntry[] = [
   {
     label: "Services",
     items: [
@@ -27,9 +29,7 @@ const NAV: NavGroup[] = [
   },
   {
     label: "Work",
-    items: [
-      { href: "/work", label: "Case Studies" },
-    ],
+    href: "/work",
   },
   {
     label: "Resources",
@@ -42,7 +42,6 @@ const NAV: NavGroup[] = [
     label: "Company",
     items: [
       { href: "/about", label: "About" },
-      { href: "/contact", label: "Contact" },
       { href: "/faq", label: "FAQ" },
     ],
   },
@@ -55,6 +54,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null); // desktop dropdown
   const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null); // mobile accordion
+  const toggleRef = useRef<HTMLButtonElement>(null); // hamburger
 
   const handleScroll = useCallback(() => {
     const currentY = window.scrollY;
@@ -70,14 +70,32 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
+  // The phone menu covers the page, so nothing under it may take focus.
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!mobileOpen) return;
+    const under = document.querySelectorAll<HTMLElement>(".skip-to-content, #main-content, #a11y-page-content > footer");
+    // The menu is hidden from lg up. Close it there, or the page stays inert.
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const onWide = () => { if (wide.matches) setMobileOpen(false); };
+    wide.addEventListener("change", onWide);
+    document.body.style.overflow = "hidden";
+    document.body.dataset.menuOpen = ""; // Back to top hides itself on this.
+    under.forEach((el) => { el.inert = true; });
+    return () => {
+      wide.removeEventListener("change", onWide);
+      document.body.style.overflow = "";
+      delete document.body.dataset.menuOpen;
+      under.forEach((el) => { el.inert = false; });
+    };
   }, [mobileOpen]);
 
   useEffect(() => {
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setMobileOpen(false); setOpenMenu(null); }
+      if (e.key !== "Escape") return;
+      // Focus inside the closing menu would otherwise drop to the top of the page.
+      if (document.activeElement?.closest("[data-mobile-menu]")) toggleRef.current?.focus();
+      setMobileOpen(false);
+      setOpenMenu(null);
     };
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
@@ -101,7 +119,17 @@ export function Header() {
 
           {/* Desktop grouped nav */}
           <nav className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setOpenMenu(null)}>
-            {NAV.map((group) => (
+            {NAV.map((group) => "href" in group ? (
+              <Link
+                key={group.label}
+                href={group.href}
+                onMouseEnter={() => setOpenMenu(null)}
+                className="nav-link inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-200"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                {group.label}
+              </Link>
+            ) : (
               <div
                 key={group.label}
                 className="relative"
@@ -148,6 +176,7 @@ export function Header() {
             ))}
             <Link
               href="/contact"
+              onMouseEnter={() => setOpenMenu(null)}
               className="nav-link inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-200"
               style={{ color: "var(--color-text-secondary)" }}
             >
@@ -164,6 +193,7 @@ export function Header() {
               </Link>
             </span>
             <button
+              ref={toggleRef}
               onClick={() => setMobileOpen(!mobileOpen)}
               className="flex h-10 w-10 items-center justify-center rounded-lg lg:hidden"
               style={{ color: "var(--color-text-primary)", background: "none", border: "none", cursor: "pointer" }}
@@ -180,6 +210,7 @@ export function Header() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            data-mobile-menu
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -189,6 +220,19 @@ export function Header() {
           >
             <div className="mx-auto flex max-w-md flex-col gap-1 px-6">
               {NAV.map((group) => {
+                if ("href" in group) {
+                  return (
+                    <Link
+                      key={group.label}
+                      href={group.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="border-b py-4 text-lg font-semibold no-underline"
+                      style={{ color: "var(--color-text-primary)", borderColor: "var(--color-border)" }}
+                    >
+                      {group.label}
+                    </Link>
+                  );
+                }
                 const open = openMobileGroup === group.label;
                 return (
                   <div key={group.label} className="border-b" style={{ borderColor: "var(--color-border)" }}>

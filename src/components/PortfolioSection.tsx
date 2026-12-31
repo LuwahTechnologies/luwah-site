@@ -59,7 +59,7 @@ export function PortfolioSection() {
           className="mb-14 max-w-lg text-base"
           style={{ color: "var(--color-text-secondary)" }}
         >
-          Real results from businesses that grew with automation.
+          Real results from our website and automation work.
         </p>
 
         <div className="flex flex-col gap-4">
