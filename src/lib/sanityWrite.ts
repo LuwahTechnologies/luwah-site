@@ -1,4 +1,5 @@
 import "server-only";
+import crypto from "crypto";
 import { createClient, type SanityClient } from "@sanity/client";
 import { reportError } from "@/lib/report";
 
@@ -47,6 +48,10 @@ export interface SubmissionDoc {
   source?: string;
 }
 
+// Sanity treats an id that contains a dot as private, so only a token holder can
+// read it. Every form record needs one.
+export const privateId = () => `private.${crypto.randomUUID()}`;
+
 /**
  * Persist a submission as a Sanity document. Returns true on success.
  * Never throws: a Sanity outage must not break the form response. The caller
@@ -62,6 +67,7 @@ export async function saveSubmission(doc: SubmissionDoc): Promise<boolean> {
       _type: "submission",
       status: "new",
       ...doc,
+      _id: privateId(),
     });
     return true;
   } catch (err) {

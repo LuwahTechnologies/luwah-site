@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { writeClient } from "@/lib/sanityWrite";
+import { writeClient, privateId } from "@/lib/sanityWrite";
 import { verifyTurnstile } from "@/lib/verifyTurnstile";
 import { signPayload } from "@/lib/signPayload";
 import { rateLimit, clientKey } from "@/lib/rateLimit";
@@ -130,6 +130,7 @@ export async function POST(request: Request) {
           notes,
           submittedAt,
           ipHash,
+          _id: privateId(),
         });
         stored = true;
       } catch (err) {

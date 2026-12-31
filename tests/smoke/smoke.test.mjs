@@ -18,7 +18,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { rmSync, readFileSync } from "node:fs";
+import { rmSync, readFileSync, readdirSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -652,5 +652,31 @@ describe("smoke", { timeout: 15 * 60 * 1000 }, () => {
         assert.equal(h1((await get(`/work/${SANITY_ONLY}`)).text), "Smoke project B v3");
       });
     });
+  });
+});
+
+// writeClient is null in the server tests above, so this one reads the source.
+describe("form records", () => {
+  // The one route that builds its own id. It derives it from the email.
+  const PARTIAL = path.join("app", "api", "partial", "route.ts");
+  const source = (file) => readFileSync(path.join(ROOT, "src", file), "utf8");
+  const calls = (text, methods) =>
+    text.match(new RegExp(`writeClient\\s*[?!]?\\.\\s*(${methods})\\(`, "g"))?.length ?? 0;
+
+  it("are all written with a private id", () => {
+    const files = readdirSync(path.join(ROOT, "src"), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
+    let total = 0;
+    for (const file of files) {
+      const creates = calls(source(file), "create");
+      const ids = source(file).match(/_id: privateId\(\)/g)?.length ?? 0;
+      assert.equal(ids, creates, `${file}: ${creates} create calls, ${ids} private ids`);
+      if (file !== PARTIAL) {
+        const other = calls(source(file), "createOrReplace|createIfNotExists|transaction|mutate");
+        assert.equal(other, 0, `${file}: a write this test does not check`);
+      }
+      total += creates;
+    }
+    assert.ok(total > 0, "found no create calls to check");
+    assert.match(source(PARTIAL), /const id = `partial\.\$\{/);
   });
 });
