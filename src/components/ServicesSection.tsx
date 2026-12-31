@@ -20,7 +20,7 @@ const SERVICES = [
     icon: Mail,
     title: "Email & Notifications",
     description:
-      "Send confirmations, reminders and alerts automatically when something happens.",
+      "Send automatic confirmations, reminders and alerts for your forms, orders and bookings.",
     showOnMobile: false,
   },
   {

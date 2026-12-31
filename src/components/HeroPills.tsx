@@ -17,8 +17,8 @@ const HERO_LINES = [
   ],
   // Websites
   [
-    "Websites built for your business, not from templates",
-    "You keep your code and your data",
+    "Custom websites built for your business",
+    "You own the work we build once it is paid for",
     "Contact forms that reach your inbox",
     "Online booking built into your site",
     "Every website includes 30 days of support",
@@ -26,7 +26,7 @@ const HERO_LINES = [
   // Working together
   [
     "Your first consultation is free",
-    "Thirty minutes to talk through your project",
+    "30 minutes to talk through your project",
     "Straight advice on which tools to use",
     "Tested before you sign off",
     "Based in Aurora, Colorado",
