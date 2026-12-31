@@ -71,8 +71,9 @@ export function ConsentBanner() {
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm">
-          May we use Google Analytics to count visits and form submissions? It
-          sets cookies and sends no ad data. See our{" "}
+          May we use Google Analytics to count visits and form submissions?
+          Accepting sets analytics cookies. Google&apos;s tag also loads either
+          way and sets no cookies until you accept. See our{" "}
           <a href="/privacy#cookies" className="underline">
             privacy policy
           </a>
