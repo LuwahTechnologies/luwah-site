@@ -42,7 +42,8 @@ const STEP_MS = 2500;
 function Pill({ lines, active }: { lines: string[]; active: number }) {
   return (
     <span
-      className="inline-grid rounded-full px-4 py-1.5 text-xs font-medium"
+      // Not rounded-full, which turns a tall wrapped pill into a circle.
+      className="inline-grid rounded-3xl px-4 py-1.5 text-xs font-medium"
       style={{
         background: "rgba(255,255,255,0.05)",
         border: "1px solid rgba(255,255,255,0.08)",
@@ -100,7 +101,8 @@ export function HeroPills() {
   const Icon = paused ? Play : Pause;
 
   return (
-    <div className="mx-auto mb-6 grid grid-cols-[minmax(0,max-content)_auto] items-center justify-center gap-x-1 md:grid-cols-[1fr_auto_1fr]">
+    // Phones wrap: with large text the button drops under the pill, not over it.
+    <div className="mx-auto mb-6 flex flex-wrap items-center justify-center gap-x-1 md:grid md:grid-cols-[1fr_auto_1fr]">
       <span className="hidden md:block" />
       <ul role="list" className="hidden flex-col items-center gap-2 md:flex xl:flex-row">
         {HERO_LINES.map((lines, i) => (
@@ -109,7 +111,7 @@ export function HeroPills() {
           </li>
         ))}
       </ul>
-      <p className="grid md:hidden">
+      <p className="grid max-w-max min-w-0 flex-[1_1_9rem] md:hidden">
         <Pill lines={PHONE_LINES} active={Math.floor(step / 2) % PHONE_LINES.length} />
       </p>
       {/* Kept in the layout when hidden, so the pills do not shift. */}
@@ -117,7 +119,7 @@ export function HeroPills() {
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Play the rotating lines" : "Pause the rotating lines"}
-        className={`flex h-11 w-11 cursor-pointer items-center justify-center justify-self-start rounded-full border-none bg-transparent text-text-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${
+        className={`dual-focus flex h-11 w-11 cursor-pointer items-center justify-center justify-self-start rounded-full border-none bg-transparent text-text-muted hover:text-text-primary ${
           reduceMotion ? "invisible" : ""
         }`}
       >

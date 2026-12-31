@@ -66,7 +66,7 @@ export function ServicesSection() {
             className="mx-auto max-w-lg text-base"
             style={{ color: "var(--color-text-secondary)" }}
           >
-            Custom automation solutions scoped to your business.
+            Custom websites and automation solutions scoped to your business.
           </p>
         </div>
 

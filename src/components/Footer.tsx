@@ -59,7 +59,8 @@ export function Footer() {
       {/* Footer Grid */}
       <section
         // The deep bottom padding keeps Back to top off the last footer line.
-        className="mx-auto max-w-[var(--container-max)] px-6 pt-12 pb-24"
+        // --bottom-bar is the height of a pinned bar, such as the cookie banner.
+        className="mx-auto max-w-[var(--container-max)] px-6 pt-12 pb-[calc(6rem+var(--bottom-bar,0px))]"
         style={{ borderTop: "1px solid var(--color-border)" }}
       >
         <div className="mb-10 flex items-center gap-3">

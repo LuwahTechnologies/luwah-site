@@ -53,6 +53,11 @@ export function BackToTop() {
     };
   }, [shown]);
 
+  // The footer pads itself by this, so its last line can scroll clear of the bar.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--bottom-bar", `${barHeight}px`);
+  }, [barHeight]);
+
   // Not rendered while hidden, so it can never take focus.
   if (!shown) return null;
 
@@ -71,7 +76,7 @@ export function BackToTop() {
       onBlur={() => setFocused(false)}
       aria-label="Back to top"
       // Right side, level with the accessibility launcher on the left.
-      className="fixed right-5 z-30 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper print:hidden"
+      className="dual-focus fixed right-5 z-30 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full in-data-menu-open:invisible print:hidden"
       style={{
         bottom: barHeight ? barHeight + 12 : 24,
         background: "var(--color-bg-secondary)",
